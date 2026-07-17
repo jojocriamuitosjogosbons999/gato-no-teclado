@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🐱 Gato no Teclado!</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:linear-gradient(135deg,#ffecd2,#fcb69f);font-family:'Comic Sans MS',cursive;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:.4rem;overflow:hidden;}
+h1{font-size:1.3rem;color:#c05;text-shadow:3px 3px 0 #ffa0c0;margin:.2rem 0;animation:bounce 2s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:rotate(-2deg);}50%{transform:rotate(2deg);}}
+@keyframes pop{from{opacity:0;transform:scale(.3);}to{opacity:1;transform:scale(1);}}
+@keyframes fall{from{top:-20px;}to{top:110%;}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.5);}50%{opacity:1;transform:scale(1.2);}}
+@keyframes fadeOut{0%{opacity:.9;}100%{opacity:0;transform:translateY(-30px);}}
+@keyframes spinSlow{to{transform:rotate(360deg);}}
+@keyframes bgFloat{0%{left:-5%;}100%{left:105%;}}
+@keyframes rainFall{from{top:-15px;}to{top:105%;}}
+
+/* STATS */
+.stats{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;margin:.3rem 0;}
+.stat{background:#fff8;border:3px solid #ffb6c1;border-radius:14px;padding:.2rem .5rem;font-size:.62rem;color:#c05;font-weight:700;text-align:center;min-width:60px;box-shadow:0 3px 0 #ffb6c1;}
+.stat span{display:block;font-size:.9rem;color:#ff1493;}
+.stat.gold{border-color:#ffd700;cursor:pointer;}
+.stat.gold span{color:#ff8c00;}
+
+/* TECLADO */
+.keyboard{background:linear-gradient(135deg,#d4a5ff,#b388ff);border-radius:18px;padding:8px 7px;box-shadow:0 8px 0 #9c27b0,0 10px 20px #0003;margin:.4rem 0;position:relative;width:100%;max-width:440px;min-height:140px;}
+.kb-row{display:flex;justify-content:center;gap:3px;margin-bottom:3px;}
+.key{background:linear-gradient(135deg,#fff,#f0e0ff);border:2px solid #ce93d8;border-radius:7px;font-size:.5rem;font-weight:700;color:#7b1fa2;display:flex;align-items:center;justify-content:center;height:32px;min-width:27px;padding:0 3px;box-shadow:0 3px 0 #9c27b0;user-select:none;transition:all .08s;}
+.key.pressed{background:linear-gradient(135deg,#ff80ab,#f48fb1)!important;border-color:#e91e63;transform:translateY(3px);box-shadow:0 0 0 #9c27b0;color:#fff;}
+.key.vip{background:linear-gradient(135deg,#ffd700,#ff8c00)!important;border-color:#e65100;color:#fff;}
+.key.space{min-width:140px;}
+
+/* GATO */
+#catEl,#cat2El,#cat3El{position:absolute;width:56px;height:56px;transition:left .3s cubic-bezier(.34,1.56,.64,1),top .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;z-index:10;}
+#cat2El,#cat3El{display:none;}
+#catName{position:absolute;font-size:.55rem;font-weight:900;color:#c05;text-shadow:1px 1px 0 #ffa0c0;pointer-events:none;z-index:20;white-space:nowrap;transition:left .3s,top .3s;}
+
+/* BOTÕES */
+.btns{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;margin:.3rem 0;}
+.btn{font-family:inherit;font-size:.75rem;padding:.35rem .8rem;color:#fff;border:3px solid #fff;border-radius:40px;cursor:pointer;font-weight:900;transition:transform .1s;}
+.btn:active{transform:translateY(2px);}
+.btn-pink{background:linear-gradient(135deg,#ff6b9d,#ff1493);box-shadow:0 4px 0 #c0006a;}
+.btn-purple{background:linear-gradient(135deg,#ce93d8,#9c27b0);box-shadow:0 4px 0 #6a0080;}
+.btn-blue{background:linear-gradient(135deg,#81d4fa,#0288d1);box-shadow:0 4px 0 #01579b;}
+.btn-green{background:linear-gradient(135deg,#a5d6a7,#2e7d32);box-shadow:0 4px 0 #1b5e20;}
+.btn-orange{background:linear-gradient(135deg,#ffcc02,#ff8f00);box-shadow:0 4px 0 #e65100;}
+.btn-red{background:linear-gradient(135deg,#ef9a9a,#e53935);box-shadow:0 4px 0 #b71c1c;}
+.btn-teal{background:linear-gradient(135deg,#80cbc4,#00897b);box-shadow:0 4px 0 #004d40;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:#000a;z-index:200;align-items:flex-start;justify-content:center;padding:.4rem;overflow-y:auto;}
+.modal-bg.show{display:flex;}
+.mbox{background:linear-gradient(135deg,#fff0f8,#ffe0f5);border:4px solid #ff80ab;border-radius:22px;padding:1rem;max-width:340px;width:100%;margin-top:.3rem;animation:pop .35s ease;}
+.mbox h2{font-size:1.1rem;color:#c05;text-align:center;margin-bottom:.4rem;}
+.mclose{width:100%;font-family:inherit;font-size:.85rem;padding:.45rem;background:linear-gradient(135deg,#ff6b9d,#ff1493);color:#fff;border:3px solid #fff;border-radius:40px;cursor:pointer;font-weight:900;box-shadow:0 3px 0 #c0006a;margin-top:.5rem;}
+
+/* ITEMS LOJA / UPGRADES */
+.icard{display:flex;align-items:center;gap:.4rem;background:#fff8;border:3px solid #ffb6c1;border-radius:12px;padding:.45rem;margin-bottom:.35rem;transition:all .15s;}
+.icard.can{cursor:pointer;border-color:#ff80ab;}.icard.can:hover{transform:scale(1.02);}
+.icard.owned{border-color:#a5d6a7;background:#f1f8e9;}.icard.locked{opacity:.4;}
+.iicon{font-size:1.4rem;flex-shrink:0;}.iinfo{flex:1;}.iname{font-size:.65rem;font-weight:700;color:#c05;}.idesc{font-size:.5rem;color:#a05;}.icost{font-size:.65rem;font-weight:700;color:#ff8c00;flex-shrink:0;}
+
+/* TOOLTIP FLUTUANTE */
+.float-txt{position:fixed;pointer-events:none;z-index:500;font-size:.8rem;font-weight:900;color:#c05;text-shadow:2px 2px 0 #ffa0c0;animation:fadeOut .9s ease forwards;}
+
+/* COLOR SWATCH */
+.swatch{width:36px;height:36px;border-radius:50%;border:3px solid #fff;cursor:pointer;transition:transform .1s;display:inline-block;}
+.swatch:hover{transform:scale(1.2);}
+.swatch.sel{box-shadow:0 0 0 3px #c05;}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<div id="telaTitle" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#ffecd2,#fcb69f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Comic Sans MS,cursive;">
+  <div style="font-size:4rem;animation:bounce 1s ease-in-out infinite;">🐱</div>
+  <h1 style="font-size:2rem;color:#c05;text-shadow:4px 4px 0 #ffa0c0;margin:.5rem 0;">Gato no Teclado!</h1>
+  <div style="font-size:.8rem;color:#d07;margin-bottom:1.5rem;">O seu gato favorito bagunçando tudo!</div>
+  <button onclick="fecharTitulo()" style="font-family:inherit;font-size:1.1rem;padding:.7rem 2rem;background:linear-gradient(135deg,#ff6b9d,#ff1493);color:#fff;border:4px solid #fff;border-radius:50px;cursor:pointer;font-weight:900;box-shadow:0 6px 0 #c0006a;animation:btnPulse 1.5s ease-in-out infinite;">▶ JOGAR!</button>
+  <div style="font-size:.55rem;color:#d07;margin-top:.8rem;">Feito por Jojo 🐾</div>
+</div>
+<h1 id="title">🐱 Gato no Teclado!</h1>
+
+<div class="stats">
+  <div class="stat">Teclas<span id="sKeys">0</span></div>
+  <div class="stat">Tempo<span id="sTime">0:00</span></div>
+  <div class="stat">Teclas/min<span id="sKpm">0</span></div>
+  <div class="stat">Favorita<span id="sFav">-</span></div>
+  <div class="stat">Nivel<span id="sLevel">1</span></div>
+  <div class="stat" style="border-color:#ff88ff;">Max/min<span id="sMaxMin" style="color:#ff44cc;">0</span></div>
+  <div class="stat" style="border-color:#44ff88;">Online<span id="sOnline" style="color:#00cc44;">1</span></div>
+  <div class="stat" style="border-color:#ffaa44;">Humor<span id="sHumor" style="color:#ff8800;">🐱</span></div>
+  <div class="stat gold" onclick="openModal('shopModal')" title="Abrir loja">Patinhas<span id="sCoins">0</span></div>
+  <div class="stat" style="border-color:#ffd700;">Recorde<span id="sRecord" style="color:#ff8c00;">0</span></div>
+</div>
+
+<div style="width:100%;max-width:440px;margin:-.2rem auto .2rem;">
+  <div style="display:flex;justify-content:space-between;font-size:.5rem;color:#d07;margin-bottom:.1rem;">
+    <span id="levelTitle">Gatinho</span>
+    <span id="xpLabel">XP: 0 / 50</span>
+  </div>
+  <div style="background:#ffd0e0;border-radius:6px;height:7px;overflow:hidden;border:1px solid #ffb6c1;">
+    <div id="xpBar" style="height:100%;background:linear-gradient(90deg,#ff69b4,#ff1493);width:0%;transition:width .4s;border-radius:6px;"></div>
+  </div>
+</div>
+<div class="keyboard" id="kb">
+  <div id="cat2El" style="display:none;position:absolute;"><canvas id="c2" width="56" height="56"></canvas></div>
+  <div id="cat3El" style="display:none;position:absolute;"><canvas id="c3" width="56" height="56"></canvas></div>
+  <div id="catEl" style="left:40px;top:5px;position:absolute;"><canvas id="c1" width="56" height="56"></canvas></div>
+  <div id="catName"></div>
+  <div class="kb-row" id="r0"></div>
+  <div class="kb-row" id="r1"></div>
+  <div class="kb-row" id="r2"></div>
+  <div class="kb-row" id="r3"></div>
+</div>
+
+<div class="btns">
+  <button class="btn" onclick="openModal('savesModal');renderSaves()" style="background:linear-gradient(135deg,#ff8800,#cc5500);box-shadow:0 4px 0 #882200;">💾 Saves</button>
+  <button class="btn btn-purple" onclick="openModal('shopModal')">⬆️ Upgrades</button>
+  <button class="btn btn-pink" onclick="openModal('lojaModal')">🐟 Loja</button>
+  <button class="btn btn-blue" onclick="openModal('configModal')">⚙️ Config</button>
+  <button class="btn btn-green" onclick="openModal('achModal');renderAchs()">🏅 Conquistas</button>
+  <button class="btn btn-orange" id="musicBtn" onclick="toggleMusic()">🎵 Música</button>
+  <button class="btn btn-teal" onclick="downloadKeyPhoto()">📷 Mapa</button>
+  <button class="btn btn-red" onclick="openModal('endModal')">😿 Desistir</button>
+  <button class="btn" onclick="openModal('rankModal')" style="background:linear-gradient(135deg,#4488ff,#0044cc);box-shadow:0 4px 0 #002299;">🌐 Ranking</button>
+  <button class="btn" onclick="openModal('dailyModal')" style="background:linear-gradient(135deg,#44cc88,#009944);box-shadow:0 4px 0 #006622;">📅 Missões</button>
+  <button class="btn" onclick="mostrarGrafico()" style="background:linear-gradient(135deg,#ff8844,#cc4400);box-shadow:0 4px 0 #882200;">📊 Gráfico</button>
+  <button class="btn" onclick="openAdmin()" style="background:linear-gradient(135deg,#6600aa,#aa44ff);box-shadow:0 4px 0 #440077;">👑 Admin</button>
+</div>
+
+<!-- SAVES -->
+<div class="modal-bg" id="savesModal">
+  <div class="mbox">
+    <h2>💾 Saves</h2>
+    <div style="font-size:.6rem;color:#d07;text-align:center;margin-bottom:.5rem;">Salve seu progresso e continue depois!</div>
+    <div id="savesList"></div>
+    <button class="mclose" onclick="closeModal('savesModal')">Fechar</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="modal-bg" id="adminLogin">
+  <div class="mbox" style="text-align:center;">
+    <div style="font-size:2.5rem;">👑</div>
+    <h2 style="color:#aa44ff;">Modo Admin</h2>
+    <div style="font-size:.65rem;color:#a08;margin-bottom:.6rem;">Digite a senha secreta:</div>
+    <input id="adminSenhaInp" type="password" maxlength="20" placeholder="Senha..." 
+      style="width:100%;padding:.45rem;font-family:inherit;font-size:.85rem;border:3px solid #aa44ff;border-radius:12px;color:#7700aa;text-align:center;margin-bottom:.5rem;"
+      onkeydown="if(event.key==='Enter')checkAdminSenha()"/>
+    <div style="display:flex;gap:.4rem;">
+      <button onclick="checkAdminSenha()" class="mclose" style="flex:1;background:linear-gradient(135deg,#6600aa,#aa44ff);margin-top:0;">✅ Entrar</button>
+      <button onclick="closeModal('adminLogin')" class="mclose" style="flex:1;background:#888;margin-top:0;">Cancelar</button>
+    </div>
+    <div id="adminErro" style="font-size:.6rem;color:#f44;margin-top:.4rem;"></div>
+  </div>
+</div>
+
+<!-- RANKING -->
+<div class="modal-bg" id="rankModal">
+  <div class="mbox">
+    <h2>🌐 Ranking Global</h2>
+    <div style="font-size:.6rem;color:#d07;text-align:center;margin-bottom:.5rem;">Top jogadores do mundo!</div>
+    <input id="rankNameInp" placeholder="Seu apelido..." maxlength="15"
+      style="width:100%;padding:.4rem;font-family:inherit;font-size:.8rem;border:3px solid #ffb6c1;border-radius:10px;color:#c05;margin-bottom:.4rem;text-align:center;"/>
+    <button onclick="entrarRanking()" class="btn btn-pink" style="width:100%;margin-bottom:.5rem;">📡 Entrar no Ranking!</button>
+    <div id="rankList" style="max-height:250px;overflow-y:auto;"></div>
+    <button class="mclose" onclick="closeModal('rankModal')">Fechar</button>
+  </div>
+</div>
+
+<!-- MISSÕES DIÁRIAS -->
+<div class="modal-bg" id="dailyModal">
+  <div class="mbox">
+    <h2>📅 Missões do Dia</h2>
+    <div id="dailyList"></div>
+    <button class="mclose" onclick="closeModal('dailyModal')">Fechar</button>
+  </div>
+</div>
+
+<!-- UPGRADES -->
+<div class="modal-bg" id="shopModal">
+  <div class="mbox">
+    <h2>⬆️ Upgrades</h2>
+    <div style="font-size:.65rem;color:#d07;text-align:center;margin-bottom:.5rem;" id="shopCoins">0 Patinhas</div>
+    <div id="shopList"></div>
+    <button class="mclose" onclick="closeModal('shopModal')">Fechar</button>
+  </div>
+</div>
+
+<!-- LOJA -->
+<div class="modal-bg" id="lojaModal">
+  <div class="mbox">
+    <h2>🐟 Loja do Gato</h2>
+    <div style="font-size:.6rem;color:#d07;text-align:center;margin-bottom:.5rem;">Use Patinhas para comprar!</div>
+    <div id="lojaList"></div>
+    <button class="mclose" onclick="closeModal('lojaModal')">Fechar</button>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div class="modal-bg" id="configModal">
+  <div class="mbox">
+    <h2>⚙️ Configurações</h2>
+
+    <div style="font-size:.68rem;color:#c05;font-weight:700;margin:.4rem 0 .2rem;">Nome do Gato:</div>
+    <div style="display:flex;gap:.3rem;">
+      <input id="catNameInp" maxlength="12" placeholder="Ex: Mimi..." style="flex:1;padding:.35rem;font-family:inherit;font-size:.75rem;border:3px solid #ffb6c1;border-radius:10px;color:#c05;"/>
+      <button onclick="saveName()" class="btn btn-pink" style="padding:.3rem .7rem;font-size:.7rem;">OK</button>
+    </div>
+
+    <div style="font-size:.68rem;color:#c05;font-weight:700;margin:.5rem 0 .2rem;">Cor do Gato:</div>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+      <div class="swatch" style="background:#ffb3de;" onclick="setColor('pink')" id="sw_pink"></div>
+      <div class="swatch" style="background:#90caf9;" onclick="setColor('blue')" id="sw_blue"></div>
+      <div class="swatch" style="background:#fff176;" onclick="setColor('yellow')" id="sw_yellow"></div>
+      <div class="swatch" style="background:#a5d6a7;" onclick="setColor('green')" id="sw_green"></div>
+      <div class="swatch" style="background:#ffcc80;" onclick="setColor('orange')" id="sw_orange"></div>
+      <div class="swatch" style="background:#ce93d8;" onclick="setColor('purple')" id="sw_purple"></div>
+    </div>
+
+    <div style="font-size:.68rem;color:#c05;font-weight:700;margin:.5rem 0 .2rem;">Chapéu:</div>
+    <div style="display:flex;gap:.3rem;flex-wrap:wrap;">
+      <button onclick="setHat('')" class="btn btn-purple" style="font-size:.7rem;padding:.2rem .5rem;">Nenhum</button>
+      <button onclick="setHat('🏴‍☠️')" style="font-size:1.1rem;border:none;background:none;cursor:pointer;">🏴‍☠️</button>
+      <button onclick="setHat('👨‍🍳')" style="font-size:1.1rem;border:none;background:none;cursor:pointer;">👨‍🍳</button>
+      <button onclick="setHat('🤠')" style="font-size:1.1rem;border:none;background:none;cursor:pointer;">🤠</button>
+      <button onclick="setHat('🎉')" style="font-size:1.1rem;border:none;background:none;cursor:pointer;">🎉</button>
+      <button onclick="setHat('🎓')" style="font-size:1.1rem;border:none;background:none;cursor:pointer;">🎓</button>
+      <button onclick="setHat('🕶️')" style="font-size:1.1rem;border:none;background:none;cursor:pointer;">🕶️</button>
+    </div>
+
+    <div style="font-size:.68rem;color:#c05;font-weight:700;margin:.5rem 0 .2rem;">Cor do Teclado:</div>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+      <div class="swatch" style="background:linear-gradient(135deg,#d4a5ff,#b388ff);" onclick="setKb('purple','#9c27b0')" id="kb_purple"></div>
+      <div class="swatch" style="background:linear-gradient(135deg,#90caf9,#42a5f5);" onclick="setKb('blue','#1e88e5')" id="kb_blue"></div>
+      <div class="swatch" style="background:linear-gradient(135deg,#a5d6a7,#66bb6a);" onclick="setKb('green','#388e3c')" id="kb_green"></div>
+      <div class="swatch" style="background:linear-gradient(135deg,#ef9a9a,#e57373);" onclick="setKb('red','#c62828')" id="kb_red"></div>
+      <div class="swatch" style="background:linear-gradient(135deg,#fff176,#ffee58);" onclick="setKb('yellow','#f9a825')" id="kb_yellow"></div>
+    </div>
+
+    <div style="font-size:.68rem;color:#c05;font-weight:700;margin:.5rem 0 .2rem;">Clima:</div>
+    <div style="display:flex;gap:.3rem;flex-wrap:wrap;">
+      <button onclick="setClima('chuva')" class="btn btn-blue" style="font-size:.7rem;padding:.2rem .5rem;">🌧️ Chuva</button>
+      <button onclick="setClima('neve')" class="btn btn-purple" style="font-size:.7rem;padding:.2rem .5rem;">❄️ Neve</button>
+      <button onclick="setClima('sol')" class="btn btn-orange" style="font-size:.7rem;padding:.2rem .5rem;">☀️ Sol</button>
+      <button onclick="setClima('')" class="btn btn-red" style="font-size:.7rem;padding:.2rem .5rem;">✕ Nenhum</button>
+    </div>
+
+    <div style="font-size:.68rem;color:#c05;font-weight:700;margin:.5rem 0 .2rem;">Fundo Animado:</div>
+    <div style="display:flex;gap:.3rem;">
+      <button onclick="setBgAnim('fish')" class="btn btn-teal" style="font-size:.7rem;padding:.2rem .5rem;">🐟 Peixinhos</button>
+      <button onclick="setBgAnim('bird')" class="btn btn-green" style="font-size:.7rem;padding:.2rem .5rem;">🐦 Pássaros</button>
+      <button onclick="setBgAnim('')" class="btn btn-red" style="font-size:.7rem;padding:.2rem .5rem;">✕ Nenhum</button>
+    </div>
+
+    <div style="font-size:.68rem;color:#c05;font-weight:700;margin:.5rem 0 .2rem;">Aniversário:</div>
+    <input id="bdayInp" type="date" style="width:100%;padding:.3rem;font-family:inherit;border:3px solid #ffb6c1;border-radius:8px;color:#c05;"/>
+
+    <div style="font-size:.68rem;color:#c05;font-weight:700;margin:.5rem 0 .2rem;">Som das Teclas:</div>
+    <button onclick="openSoundPicker();saveConfig()" class="btn btn-orange" style="width:100%;font-size:.7rem;padding:.3rem;">🔔 Escolher Som das Teclas</button>
+    <div style="font-size:.68rem;color:#c05;font-weight:700;margin:.5rem 0 .2rem;">Mensagem do 1000 Teclas:</div>
+    <button onclick="setMensagem();saveConfig()" class="btn btn-pink" style="width:100%;font-size:.7rem;padding:.3rem;">💬 Definir Mensagem</button>
+    <button class="mclose" onclick="saveConfig()">✅ Salvar e Fechar</button>
+  </div>
+</div>
+
+<!-- CONQUISTAS -->
+<div class="modal-bg" id="achModal">
+  <div class="mbox">
+    <h2>🏅 Conquistas</h2>
+    <div id="achList"></div>
+    <button class="mclose" onclick="closeModal('achModal')">Fechar</button>
+  </div>
+</div>
+
+<!-- FIM -->
+<div class="modal-bg" id="endModal">
+  <div class="mbox" style="text-align:center;">
+    <div style="font-size:2.5rem;">😾</div>
+    <h2>O Gato Parou!</h2>
+    <p style="font-size:.75rem;color:#a05;margin:.3rem 0;">Teclas: <strong id="eKeys">0</strong> · Tempo: <strong id="eTime">0:00</strong></p>
+    <p style="font-size:.75rem;color:#a05;">Vel: <strong id="eKpm">0</strong>/min · Recorde: <strong id="eRec">0</strong></p>
+    <p style="font-size:.75rem;color:#a05;">Cobertura: <strong id="ePct">0%</strong> do teclado</p>
+    <p style="font-size:.65rem;color:#c08;margin-top:.4rem;">Carta do <span id="eCatName">Mimi</span>:<br><em id="eCarta" style="color:#a05;"></em></p>
+    <button class="mclose" onclick="restart()" style="background:linear-gradient(135deg,#44cc88,#009944);box-shadow:0 3px 0 #006622;">😺 Novo Jogo!</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// SETUP DO TECLADO
+// ══════════════════════════════════════════════════════
+const ROWS=[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['Z','X','C','V','B','N','M'],['ESPACO']];
+const keyEls={};
+ROWS.forEach((row,ri)=>{
+  const rowEl=document.getElementById('r'+ri);
+  row.forEach(k=>{
+    const el=document.createElement('div');
+    el.className='key'+(k==='ESPACO'?' space':'');
+    el.textContent=k==='ESPACO'?' ':k;
+    rowEl.appendChild(el);keyEls[k]=el;
+  });
+});
+const allKeys=Object.keys(keyEls);
+
+// ══════════════════════════════════════════════════════
+// ESTADO
+// ══════════════════════════════════════════════════════
+let keysPressed=0,totalKP=0,coins=0,record=0,combo=0,comboTimer=null;
+let keyCount={};
+let startTime=Date.now();
+let catName=localStorage.getItem('gN')||'Mimi';
+let catColor=localStorage.getItem('gC')||'pink';
+let catHat=localStorage.getItem('gH')||'';
+let bday=localStorage.getItem('gB')||'';
+let kbColor=localStorage.getItem('gK')||'purple';
+let kbShadow=localStorage.getItem('gKS')||'#9c27b0';
+let coinsMulti=1,moveSpeed=1200;
+let musicOn=false;window._musicInt=null;let musicInt=null;
+let musicalMode=false,rainbowMode=false,rastroOn=false,butterfliesOn=false;
+let cat2On=false,cat3On=false;
+let vipKey=null;
+let bgAnims=[];
+let festaShown=false;
+let ownedUpg=new Set(JSON.parse(localStorage.getItem('gU2')||'[]'));
+let earnedAchs=new Set(JSON.parse(localStorage.getItem('gA2')||'[]'));
+let history=JSON.parse(localStorage.getItem('gH2')||'[]');
+
+// Posições dos gatos
+let pos1={x:40,y:5,dir:1,anim:0,tail:0,target:'Q'};
+let pos2={x:150,y:5,dir:1,anim:0,tail:0,target:'M'};
+let pos3={x:80,y:20,dir:1,anim:0,tail:0,target:'B'};
+
+// Cores dos gatos
+const COLORS={
+  pink:  ['#ffb3de','#ff69b4','#ff80ab'],
+  blue:  ['#90caf9','#1e88e5','#64b5f6'],
+  yellow:['#fff176','#f9a825','#ffee58'],
+  green: ['#a5d6a7','#388e3c','#66bb6a'],
+  orange:['#ffcc80','#ef6c00','#ffa726'],
+  purple:['#ce93d8','#7b1fa2','#ab47bc'],
+};
+const KB_COLORS={
+  purple:['linear-gradient(135deg,#d4a5ff,#b388ff)','#9c27b0'],
+  blue:  ['linear-gradient(135deg,#90caf9,#42a5f5)','#1e88e5'],
+  green: ['linear-gradient(135deg,#a5d6a7,#66bb6a)','#388e3c'],
+  red:   ['linear-gradient(135deg,#ef9a9a,#e57373)','#c62828'],
+  yellow:['linear-gradient(135deg,#fff176,#ffee58)','#f9a825'],
+};
+
+// ══════════════════════════════════════════════════════
+// DESENHO DO GATO
+// ══════════════════════════════════════════════════════
+function drawCat(canvas,pos,colorKey,hat){
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,56,56);
+  const col=COLORS[colorKey]||COLORS.pink;
+  const bc=col[0],sc=col[1];
+  ctx.save();
+  if(pos.dir<0){ctx.translate(56,0);ctx.scale(-1,1);}
+
+  // Cauda
+  ctx.strokeStyle=col[2]||sc;ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(8,36);
+  ctx.bezierCurveTo(-2,26+Math.sin(pos.tail)*8,4,12+Math.sin(pos.tail)*5,16,10+Math.sin(pos.tail*1.2)*6);
+  ctx.stroke();
+
+  // Corpo
+  ctx.fillStyle=bc;ctx.strokeStyle=sc;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.ellipse(30,33,16,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+
+  // Patas (animadas)
+  const p=Math.sin(pos.anim)*5;
+  [[18,45+p],[26,46-p],[34,46+p],[42,45-p]].forEach(([px,py])=>{
+    ctx.fillStyle=bc;ctx.strokeStyle=sc;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(px,py,6,5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  });
+
+  // Cabeça
+  ctx.fillStyle=bc;ctx.strokeStyle=sc;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.ellipse(33,20,14,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+
+  // Orelhas
+  [[23,8,true],[43,8,false]].forEach(([ox,oy,left])=>{
+    ctx.fillStyle=bc;ctx.strokeStyle=sc;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(ox,oy+10);ctx.lineTo(ox+(left?-7:7),oy-3);ctx.lineTo(ox+(left?5:-5),oy+3);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=col[2]||sc;
+    ctx.beginPath();ctx.moveTo(ox,oy+8);ctx.lineTo(ox+(left?-4:4),oy);ctx.lineTo(ox+(left?3:-3),oy+3);ctx.closePath();ctx.fill();
+  });
+
+  // Olhos
+  const blink=Math.floor(pos.tail*10)%70===0;
+  ctx.fillStyle='#4a148c';
+  if(!blink){
+    ctx.beginPath();ctx.ellipse(28,19,4,4.5,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(38,19,4,4.5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.ellipse(29,18,1.5,1.5,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(39,18,1.5,1.5,0,0,Math.PI*2);ctx.fill();
+  }else{ctx.fillRect(24,18,9,2.5);ctx.fillRect(34,18,9,2.5);}
+
+  // Nariz e boca
+  ctx.fillStyle='#ff4081';ctx.beginPath();ctx.ellipse(33,23,3,2,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#e91e63';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(30,25);ctx.quadraticCurveTo(33,28,36,25);ctx.stroke();
+
+  // Bigodes
+  ctx.strokeStyle='#c2185b';ctx.lineWidth=1.2;
+  [[19,22,27,23],[19,25,27,25],[40,22,48,23],[40,25,48,25]].forEach(([x1,y1,x2,y2])=>{
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  });
+
+  // Chapéu
+  if(hat){ctx.font='14px serif';ctx.textAlign='center';ctx.fillText(hat,33,-2);}
+
+  ctx.restore();
+}
+
+// ══════════════════════════════════════════════════════
+// LOOP DE ANIMAÇÃO
+// ══════════════════════════════════════════════════════
+(function animLoop(){
+  pos1.anim+=0.22;pos1.tail+=0.06;
+  pos2.anim+=0.2;pos2.tail+=0.07;
+  pos3.anim+=0.25;pos3.tail+=0.05;
+  drawCat(document.getElementById('c1'),pos1,catColor,catHat);
+  if(cat2On)drawCat(document.getElementById('c2'),pos2,'orange','');
+  if(cat3On)drawCat(document.getElementById('c3'),pos3,'green','');
+  // Atualiza nome
+  const nm=document.getElementById('catName');
+  if(nm){nm.textContent=catHat+catName;nm.style.left=(pos1.x+4)+'px';nm.style.top=(pos1.y-16)+'px';}
+  requestAnimationFrame(animLoop);
+})();
+
+// ══════════════════════════════════════════════════════
+// MOVIMENTO DO GATO
+// ══════════════════════════════════════════════════════
+let moveInt=null;
+function getKeyPos(k){
+  const el=keyEls[k];if(!el)return null;
+  const kb=document.getElementById('kb').getBoundingClientRect();
+  const er=el.getBoundingClientRect();
+  return{x:er.left-kb.left-8,y:er.top-kb.top-18};
+}
+function moveTo(pos,elId,k){
+  const p=getKeyPos(k);if(!p)return;
+  pos.dir=p.x>pos.x?1:-1;pos.x=p.x;pos.y=p.y;
+  const el=document.getElementById(elId);
+  if(el){el.style.left=p.x+'px';el.style.top=p.y+'px';}
+}
+function pickKey(exclude){const pool=allKeys.filter(k=>k!==exclude);return pool[Math.floor(Math.random()*pool.length)];}
+
+function startMoving(){
+  if(moveInt)clearInterval(moveInt);
+  moveInt=setInterval(()=>{
+    // Gato 1
+    const k1=pickKey(pos1.target);pos1.target=k1;
+    moveTo(pos1,'catEl',k1);
+    setTimeout(()=>pressKey(k1),350);
+    // Gato 2
+    if(cat2On){const k2=pickKey(pos2.target);pos2.target=k2;moveTo(pos2,'cat2El',k2);setTimeout(()=>pressKey(k2),500);}
+    // Gato 3
+    if(cat3On){const k3=pickKey(pos3.target);pos3.target=k3;moveTo(pos3,'cat3El',k3);setTimeout(()=>pressKey(k3),600);}
+  },moveSpeed);
+}
+
+// ══════════════════════════════════════════════════════
+// PRESSIONAR TECLA
+// ══════════════════════════════════════════════════════
+const KEY_NOTES={Q:261,W:293,E:329,R:349,T:392,Y:440,U:493,I:523,O:587,P:659,A:293,S:329,D:349,F:392,G:440,H:493,J:523,K:587,L:659,Z:349,X:392,C:440,V:493,B:523,N:587,M:659,ESPACO:200};
+const RAINBOW=['#ff1493','#ff6b00','#ffd700','#00c853','#2979ff','#9c27b0'];
+let ac=null;
+// ══════════════════════════════════════════════════════
+// 🔴 HANDLER DE ERROS (igual CM2)
+// ══════════════════════════════════════════════════════
+window.onerror=function(msg,src,line,col,err){
+  let d=document.getElementById('_gErr');
+  if(!d){
+    d=document.createElement('div');d.id='_gErr';
+    d.style='position:fixed;top:0;left:0;right:0;z-index:99999;background:#cc0000;color:#fff;font-size:.62rem;padding:.4rem .7rem;font-family:monospace;white-space:pre-wrap;cursor:pointer;';
+    d.title='Clique para fechar';
+    d.onclick=()=>d.style.display='none';
+    document.body?.appendChild(d)||(window.addEventListener('DOMContentLoaded',()=>document.body.appendChild(d)));
+  }
+  d.style.display='block';
+  d.textContent=(d.textContent||'')+'🔴 ERRO linha '+line+': '+msg+'\n';
+  return false;
+};
+window.addEventListener('unhandledrejection',e=>{
+  window.onerror('Promise rejeitada: '+(e.reason?.message||e.reason),'',-1);
+});
+function sfx(freq, type='sine', vol=0.06, dur=0.25){
+  try{
+    if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime+dur+0.05);
+  }catch(e){}
+}
+
+
+function pressKey(k){
+  const el=keyEls[k];if(!el)return;
+  el.classList.add('pressed');
+  setTimeout(()=>el.classList.remove('pressed'),200);
+
+  // VIP check
+  let bonus=1;
+  if(k===vipKey){bonus=10;vipKey=null;el.classList.remove('vip');spawnFloat(el,'VIP +'+Math.floor(coins+10)+' PAT!','#ffd700');sfxVip();}
+
+  keysPressed+=1;totalKP+=1;
+  keyCount[k]=(keyCount[k]||0)+1;
+  const earned=coinsMulti*bonus;
+  coins=Math.min(coins+earned, 999999999999999);
+
+  // Combo
+  if(comboTimer)clearTimeout(comboTimer);
+  combo++;
+  comboTimer=setTimeout(()=>combo=0,1200);
+  if(combo===10){coins+=5;spawnFloat(el,'COMBO x10! +5','#ff1493');}
+
+  // Float text - só mostra 1 em cada 5 teclas pra não poluir
+  if(keysPressed%5===0){
+    const color=rainbowMode?RAINBOW[keysPressed%RAINBOW.length]:'#c05';
+    spawnFloat(el,k==='ESPACO'?'~ESP~':'['+k+']',color);
+  }
+
+  // Sons (throttled)
+  if(musicalMode)sfx(KEY_NOTES[k]||440,'sine');
+  else if(soundMode!=='none')playCustomSound(k);
+
+  // Rainbow key color
+  if(rainbowMode){el.style.background=RAINBOW[keysPressed%RAINBOW.length];setTimeout(()=>el.style.background='',1200);}
+
+  // 3D press effect
+  el.style.transform='translateY(4px) scale(.94)';setTimeout(()=>el.style.transform='',100);
+
+  // Rastro - limitado pra não poluir
+  if(rastroOn&&keysPressed%8===0){const p=document.createElement('div');p.style.cssText='position:absolute;font-size:.55rem;z-index:6;pointer-events:none;animation:fadeOut 2.5s ease forwards;';const kb=document.getElementById('kb').getBoundingClientRect();const er=el.getBoundingClientRect();p.style.left=(er.left-kb.left+2)+'px';p.style.top=(er.top-kb.top+2)+'px';p.textContent='🐾';document.getElementById('kb').appendChild(p);setTimeout(()=>p.remove(),2500);}
+
+  // Borboletas
+  if(butterfliesOn&&Math.random()<0.3&&document.querySelectorAll('#kb>div[style*="z-index:20"]').length<8){const b=document.createElement('div');b.style.cssText='position:absolute;z-index:20;pointer-events:none;font-size:.8rem;transition:all 1.5s ease;';b.textContent=['🦋','🌸','✨'][Math.floor(Math.random()*3)];b.style.left=pos1.x+'px';b.style.top=pos1.y+'px';document.getElementById('kb').appendChild(b);setTimeout(()=>{b.style.transform='translate('+(Math.random()*60-30)+'px,'+(-(20+Math.random()*30))+'px)';b.style.opacity='0';},50);setTimeout(()=>b.remove(),1600);}
+
+  // Chuva dourada no combo>=10
+  if(combo>=10&&Math.random()<0.3)goldenRain();
+
+  // Checks
+  updateUI();checkAchs();checkLevel();checkFesta();checkDailyMissions();
+  try{updateXPBar();}catch(e){}
+  try{updateComboVisual();updateComboBar();}catch(e){}
+  try{checkSecretAch(k);}catch(e){}
+  try{showScreenPaw();}catch(e){}
+  if(musicalMode&&['A','E','I','O','U','ESPACO'].includes(k))sfx(1200,'sine');
+}
+
+function spawnFloat(el,txt,color){
+  const kb=document.getElementById('kb').getBoundingClientRect();
+  const er=el.getBoundingClientRect();
+  const d=document.createElement('div');d.className='float-txt';
+  d.style.left=(er.left+er.width/2-15)+'px';d.style.top=(er.top-5)+'px';
+  d.style.color=color||'#c05';d.textContent=txt;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),900);
+}
+
+// ══════════════════════════════════════════════════════
+// UI
+// ══════════════════════════════════════════════════════
+function updateUI(){
+  const _el_sKeys=document.getElementById('sKeys');if(_el_sKeys)_el_sKeys.textContent=keysPressed;
+  const _el_sCoins=document.getElementById('sCoins');if(_el_sCoins)_el_sCoins.textContent=coins;
+  if(keysPressed>record&&keysPressed>10){const wasRecord=record;record=keysPressed;localStorage.setItem('gR',String(record));const _el_sRecord=document.getElementById('sRecord');if(_el_sRecord)_el_sRecord.textContent=record;if(record>wasRecord&&wasRecord>0)playRecordMusic();}
+  const _el_sRecord=document.getElementById('sRecord');if(_el_sRecord)_el_sRecord.textContent=Math.max(record,parseInt(localStorage.getItem('gR')||'0'));
+  // Loja e upgrades atualizam ao abrir
+  const _el_shopCoins=document.getElementById('shopCoins');if(_el_shopCoins)_el_shopCoins.textContent=coins+' Patinhas';
+}
+
+// Stats periódicas
+setInterval(()=>{
+  const el=Math.floor((Date.now()-startTime)/1000);
+  const m=Math.floor(el/60),s=el%60;
+  const _el_sTime=document.getElementById('sTime');if(_el_sTime)_el_sTime.textContent=m+':'+(s<10?'0':'')+s;
+  const kpm=el>0?Math.round(keysPressed/(el/60)):0;
+  const _el_sKpm=document.getElementById('sKpm');if(_el_sKpm)_el_sKpm.textContent=kpm;
+  const fav=Object.entries(keyCount).sort((a,b)=>b[1]-a[1])[0];
+  const _el_sFav=document.getElementById('sFav');if(_el_sFav)_el_sFav.textContent=fav?fav[0]:'-';
+  // VIP key
+  if(!vipKey&&Math.random()<0.05){
+    const k=allKeys[Math.floor(Math.random()*allKeys.length)];
+    if(keyEls[k]){vipKey=k;keyEls[k].classList.add('vip');setTimeout(()=>{if(vipKey===k){vipKey=null;keyEls[k].classList.remove('vip');}},6000);}
+  }
+  checkNightSky();
+},1000);
+
+// ══════════════════════════════════════════════════════
+// NÍVEL
+// ══════════════════════════════════════════════════════
+let catLevel=1;
+function checkLevel(){
+  const thresholds=[0,50,150,300,500,800,1200,1800,2600,3500,5000,7500,10000];
+  let lv=1;
+  for(let i=0;i<thresholds.length;i++)if(keysPressed>=thresholds[i])lv=i+1;
+  lv=Math.min(lv,1000);
+  if(lv!==catLevel){
+    catLevel=lv;const _el_sLevel=document.getElementById('sLevel');if(_el_sLevel)_el_sLevel.textContent=lv;
+    try{playLevelUpSound();updateNameColor();flashCatName();}catch(e){}
+    // Gato cresce
+    const sc=Math.min(0.7+lv*0.04,2);
+    document.getElementById('catEl').style.transform='scale('+sc+')';
+    showBadge({icon:'🌟',name:'Nivel '+lv+'! '+catName+' cresceu!'});
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// CONQUISTAS
+// ══════════════════════════════════════════════════════
+const ACHS=[
+  {id:'a1',icon:'🐾',name:'Primeira Pisada!',check:()=>totalKP>=1},
+  {id:'a50',icon:'👆',name:'50 Teclas!',check:()=>keysPressed>=50},
+  {id:'a100',icon:'💯',name:'100 Teclas!',check:()=>keysPressed>=100},
+  {id:'a500',icon:'🌟',name:'500 Teclas!',check:()=>keysPressed>=500},
+  {id:'a1k',icon:'👑',name:'1.000 Teclas!',check:()=>keysPressed>=1000},
+  {id:'a5k',icon:'💫',name:'5.000 Teclas!',check:()=>keysPressed>=5000},
+  {id:'atodas',icon:'🏆',name:'Pisou em tudo!',check:()=>Object.keys(keyCount).length>=allKeys.length},
+  {id:'acombo',icon:'🔥',name:'Combo x10!',check:()=>combo>=10},
+  {id:'aupg5',icon:'⭐',name:'5 upgrades!',check:()=>ownedUpg.size>=5},
+  {id:'anome',icon:'😺',name:'Gato batizado!',check:()=>catName!=='Mimi'},
+  {id:'afesta',icon:'🎉',name:'Grande Festa!',check:()=>keysPressed>=1000},
+  {id:'avip',icon:'💎',name:'Tecla VIP!',check:()=>false},// manual
+];
+function checkAchs(){
+  ACHS.forEach(a=>{if(earnedAchs.has(a.id))return;try{if(a.check()){earnedAchs.add(a.id);localStorage.setItem('gA2',JSON.stringify([...earnedAchs]));showBadge(a);}}catch(e){}});
+}
+function renderAchs(){
+  const el=document.getElementById('achList');if(!el)return;
+  el.innerHTML=ACHS.map(a=>{const done=earnedAchs.has(a.id);return'<div style="display:flex;align-items:center;gap:.4rem;padding:.35rem;border-bottom:2px solid #ffe0f0;">'+(done?a.icon:'❓')+'<span style="font-size:.68rem;color:'+(done?'#c05':'#ccc')+';font-weight:700;">'+(done?a.name:'???')+'</span>'+(done?'<span style="margin-left:auto;">✅</span>':'')+'</div>';}).join('');
+}
+function showBadge(a){
+  const d=document.createElement('div');d.style.cssText='position:fixed;top:55px;left:50%;transform:translateX(-50%);z-index:600;background:#fff;border:4px solid #ffd700;border-radius:16px;padding:.5rem 1rem;font-size:.8rem;font-weight:900;color:#c05;text-align:center;animation:pop .3s ease;box-shadow:0 4px 16px #ffd70055;pointer-events:none;';d.textContent=(a.icon||'🌟')+' '+a.name;document.body.appendChild(d);setTimeout(()=>d.remove(),2500);
+}
+
+// ══════════════════════════════════════════════════════
+// MISSÕES DIÁRIAS
+// ══════════════════════════════════════════════════════
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+let dailyM={}; try{dailyM=JSON.parse(localStorage.getItem('gDM')||'{}');}catch(e){dailyM={};}
+function getDailyM(){if(dailyM.date!==dayKey()){dailyM={date:dayKey(),done:[],m:[{id:'d1',txt:'50 teclas',goal:50,type:'k',rew:15},{id:'d2',txt:'Combo x5',goal:5,type:'c',rew:25},{id:'d3',txt:''+Math.ceil(allKeys.length/2)+' teclas diferentes',goal:Math.ceil(allKeys.length/2),type:'u',rew:40}]};localStorage.setItem('gDM',JSON.stringify(dailyM));}return dailyM;}
+function checkDailyMissions(){
+  try{
+  const dm=getDailyM();
+  dm.m.forEach(m=>{
+    if(dm.done.includes(m.id))return;
+    const val=m.type==='k'?keysPressed:m.type==='c'?combo:Object.keys(keyCount).length;
+    if(val>=m.goal){dm.done.push(m.id);coins+=m.rew;localStorage.setItem('gDM',JSON.stringify(dm));showBadge({icon:'📅',name:'Missao: '+m.txt+'! +'+m.rew+' PAT'});}
+  });
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════════════════
+// MODO FESTA
+// ══════════════════════════════════════════════════════
+function checkFesta(){
+  if(keysPressed>=1000&&!festaShown){
+    festaShown=true;
+    const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:700;pointer-events:none;';
+    for(let i=0;i<25;i++){const p=document.createElement('div');p.style.cssText='position:absolute;left:'+Math.random()*100+'%;top:-20px;font-size:'+(1+Math.random())+'rem;animation:fall '+(1.5+Math.random()*2)+'s ease-in '+(Math.random()*2)+'s forwards;';p.textContent=['🎉','⭐','🎊','✨','🌟'][Math.floor(Math.random()*5)];d.appendChild(p);}
+    document.body.appendChild(d);setTimeout(()=>d.remove(),5000);
+    [523,659,784,1046,784,659,523,784].forEach((f,i)=>setTimeout(()=>sfx(f,'square'),i*200));
+    earnedAchs.add('afesta');localStorage.setItem('gA2',JSON.stringify([...earnedAchs]));
+    showBadge({icon:'🎉',name:mensagem1000||'1000 TECLAS! Grande Festa!'});
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// CHUVA DOURADA
+// ══════════════════════════════════════════════════════
+let lastGold=0;
+function goldenRain(){
+  if(Date.now()-lastGold<1000)return;lastGold=Date.now();
+  for(let i=0;i<6;i++)setTimeout(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:'+Math.random()*90+'%;top:15%;font-size:.9rem;pointer-events:none;z-index:400;animation:fall 1.2s ease-in forwards;';d.textContent='🪙';document.body.appendChild(d);setTimeout(()=>d.remove(),1200);},i*100);
+  coins+=5;updateUI();sfxCoin();
+}
+
+// ══════════════════════════════════════════════════════
+// MÚSICA
+// ══════════════════════════════════════════════════════
+const NOTES=[523,587,659,698,784,880,987,1046];
+function toggleMusic(){
+  musicOn=!musicOn;
+  const _el_musicBtn=document.getElementById('musicBtn');if(_el_musicBtn)_el_musicBtn.textContent=musicOn?'🎵 Música ON':'🎵 Música';
+  if(musicOn) playMusicNote(0);
+}
+function playMusicNote(ni){
+  if(!musicOn) return; // Para aqui quando desligado
+  const notes=getMusicNotes();
+  try{
+    if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';
+    // Nota aleatória da escala pra soar mais melódico
+    o.frequency.value=notes[ni%notes.length]*(Math.random()<0.3?0.5:1);
+    g.gain.setValueAtTime(0.03,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.4);
+    o.connect(g);g.connect(ac.destination);
+    o.start();o.stop(ac.currentTime+0.45);
+  }catch(e){}
+  // Intervalo variável pra não soar repetitivo
+  setTimeout(()=>playMusicNote(ni+1), 900+Math.floor(Math.random()*600));
+}
+function playRecordMusic(){ sfxAchievement(); }
+
+// ══════════════════════════════════════════════════════
+// NOITE ESTRELADA
+// ══════════════════════════════════════════════════════
+function checkNightSky(){
+  const h=new Date().getHours();
+  if((h>=20||h<6)&&!document.getElementById('nightSky')){
+    const sky=document.createElement('div');sky.id='nightSky';sky.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;';
+    for(let i=0;i<35;i++){const s=document.createElement('div');s.style.cssText='position:absolute;left:'+Math.random()*100+'%;top:'+Math.random()*50+'%;font-size:'+(0.4+Math.random()*0.5)+'rem;animation:twinkle '+(1.5+Math.random()*2)+'s ease-in-out '+(Math.random()*3)+'s infinite;';s.textContent='✨';sky.appendChild(s);}
+    const moon=document.createElement('div');moon.style.cssText='position:absolute;top:5px;right:15px;font-size:2rem;animation:spinSlow 30s linear infinite;';moon.textContent='🌙';sky.appendChild(moon);
+    document.body.prepend(sky);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// CLIMA
+// ══════════════════════════════════════════════════════
+function setClima(type){
+  let el=document.getElementById('climaEl');
+  if(el)el.remove();if(!type)return;
+  el=document.createElement('div');el.id='climaEl';el.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden;border-radius:18px;';
+  if(type==='chuva'){for(let i=0;i<20;i++){const d=document.createElement('div');d.style.cssText='position:absolute;left:'+Math.random()*100+'%;top:-10px;width:2px;height:14px;background:#64b5f6;border-radius:2px;animation:rainFall '+(0.4+Math.random()*.5)+'s linear '+(Math.random()*2)+'s infinite;opacity:.7;';el.appendChild(d);}}
+  else if(type==='neve'){for(let i=0;i<15;i++){const d=document.createElement('div');d.style.cssText='position:absolute;left:'+Math.random()*100+'%;top:-10px;font-size:.6rem;animation:rainFall '+(1+Math.random())+'s linear '+(Math.random()*2)+'s infinite;opacity:.8;';d.textContent='❄';el.appendChild(d);}}
+  else if(type==='sol'){el.innerHTML='<div style="position:absolute;top:-15px;right:10px;font-size:2rem;animation:spinSlow 5s linear infinite;">☀️</div>';}
+  document.getElementById('kb').appendChild(el);
+}
+
+// ══════════════════════════════════════════════════════
+// FUNDO ANIMADO
+// ══════════════════════════════════════════════════════
+function setBgAnim(type){
+  bgAnims.forEach(e=>e.remove());bgAnims=[];if(!type)return;
+  for(let i=0;i<7;i++){
+    const d=document.createElement('div');
+    d.style.cssText='position:fixed;z-index:0;pointer-events:none;font-size:'+(0.7+Math.random()*0.5)+'rem;opacity:.35;top:'+(10+Math.random()*60)+'%;animation:bgFloat '+(5+Math.random()*7)+'s linear '+(Math.random()*5)+'s infinite;';
+    d.textContent=type==='fish'?['🐟','🐠','🐡'][i%3]:'🐦';
+    document.body.appendChild(d);bgAnims.push(d);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════════════
+function saveName(){const inp=document.getElementById('catNameInp');if(inp&&inp.value.trim()){catName=inp.value.trim();localStorage.setItem('gN',catName);checkAchs();}}
+function setColor(c){catColor=c;localStorage.setItem('gC',c);document.querySelectorAll('[id^="sw_"]').forEach(el=>el.classList.remove('sel'));const sw=document.getElementById('sw_'+c);if(sw)sw.classList.add('sel');}
+function setHat(h){catHat=h;localStorage.setItem('gH',h);}
+function setKb(name,shadow){
+  const kb=document.getElementById('kb');
+  if(kb&&KB_COLORS[name]){kb.style.background=KB_COLORS[name][0];kb.style.boxShadow='0 8px 0 '+KB_COLORS[name][1]+',0 10px 20px #0003';}
+  kbColor=name;kbShadow=shadow;localStorage.setItem('gK',name);localStorage.setItem('gKS',shadow);
+}
+function saveConfig(){
+  saveName();
+  const bd=document.getElementById('bdayInp').value;
+  if(bd){bday=bd;localStorage.setItem('gB',bd);checkBday();}
+  closeModal('configModal');
+}
+function checkBday(){
+  if(!bday)return;const today=new Date(),bd=new Date(bday+'T00:00:00');
+  if(today.getMonth()===bd.getMonth()&&today.getDate()===bd.getDate()){
+    const _el_title=document.getElementById('title');if(_el_title)_el_title.textContent='🎂 Feliz Aniversario, '+catName+'! 🎉';
+    showBadge({icon:'🎂',name:'Feliz Aniversario!'});
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// UPGRADES
+// ══════════════════════════════════════════════════════
+const UPGRADES=[
+  {id:'fast1',icon:'⚡',name:'Patas Velozes I',desc:'+2x rapido!',cost:20,fn:()=>{moveSpeed=600;startMoving();}},
+  {id:'fast2',icon:'🌪',name:'Patas Velozes II',desc:'+3x rapido!',cost:60,req:'fast1',fn:()=>{moveSpeed=350;startMoving();}},
+  {id:'turbo',icon:'💨',name:'TURBO FELINO',desc:'Velocidade máxima + 3o gato!',cost:150,req:'fast2',fn:()=>{moveSpeed=160;cat3On=true;document.getElementById('cat3El').style.display='block';startMoving();}},
+  {id:'twins',icon:'🐱',name:'2o Gato Laranja',desc:'Um amigo aparece!',cost:80,fn:()=>{cat2On=true;document.getElementById('cat2El').style.display='block';startMoving();}},
+  {id:'rainbow',icon:'🌈',name:'Modo Arco-íris',desc:'Teclas ficam coloridas!',cost:25,fn:()=>{rainbowMode=true;}},
+  {id:'mega',icon:'💥',name:'Pisada Mega',desc:'Cada tecla conta x5!',cost:50,fn:()=>{coinsMulti=5;}},
+  {id:'gold',icon:'✨',name:'Patas Douradas',desc:'2x mais patinhas!',cost:40,fn:()=>{coinsMulti=coinsMulti*2;}},
+  {id:'purr',icon:'😻',name:'Ronronar',desc:'Sons musicais em cada tecla!',cost:35,fn:()=>{musicalMode=true;}},
+  {id:'mouse',icon:'🐭',name:'Ratinho',desc:'Ratinho aparece e o gato corre!',cost:45,fn:()=>spawnMouse()},
+  {id:'novelo',icon:'🧶',name:'Novelo de Lã',desc:'Distrai o gato de vez em quando!',cost:30,fn:()=>spawnNovelo()},
+  {id:'fish',icon:'🐟',name:'Peixinho',desc:'+50 PAT quando gato se aproxima!',cost:55,fn:()=>spawnFish()},
+  {id:'borb',icon:'🦋',name:'Borboletas',desc:'Borboletas voam ao redor!',cost:25,fn:()=>{butterfliesOn=true;}},
+  {id:'rastro',icon:'🐾',name:'Rastro de Pegadas',desc:'Pegadas aparecem no teclado!',cost:30,fn:()=>{rastroOn=true;}},
+  {id:'mini',icon:'🔬',name:'Gato Mini',desc:'Gato fica pequenininho!',cost:55,fn:()=>document.getElementById('catEl').style.transform='scale(.4)'},
+  {id:'surf',icon:'🏄',name:'Gato Surfista',desc:'Visual de surfista cool!',cost:60,fn:()=>{document.getElementById('catEl').style.filter='hue-rotate(180deg) drop-shadow(0 4px 8px #0088ff)';}},
+  {id:'dj',icon:'🎧',name:'Gato DJ',desc:'Modo musical ativado!',cost:45,fn:()=>{musicalMode=true;const _el_title=document.getElementById('title');if(_el_title)_el_title.textContent='🎧 DJ '+catName+'!';}},
+  {id:'prof',icon:'🎓',name:'Gato Professor',desc:'Curiosidades a cada 30s!',cost:20,fn:()=>setInterval(showFato,30000)},
+];
+
+function canBuy(u){return!ownedUpg.has(u.id)&&(!u.req||ownedUpg.has(u.req))&&coins>=u.cost;}
+function renderShop(){
+  const _el_shopCoins=document.getElementById('shopCoins');if(_el_shopCoins)_el_shopCoins.textContent=coins+' Patinhas';
+  const el=document.getElementById('shopList');if(!el)return;
+  el.innerHTML='';
+  UPGRADES.forEach(u=>{
+    const owned=ownedUpg.has(u.id);
+    const locked=!owned&&!!u.req&&!ownedUpg.has(u.req);
+    const can=canBuy(u);
+    const div=document.createElement('div');
+    div.className='icard'+(owned?' owned':can?' can':locked?' locked':'');
+    if(locked)div.style.opacity='.4';
+    if(can)div.onclick=()=>buyUpg(u.id);
+    div.innerHTML='<span class="iicon">'+u.icon+'</span>'
+      +'<div class="iinfo"><div class="iname">'+u.name+(owned?' OK':'')+'</div>'
+      +'<div class="idesc">'+u.desc+'</div></div>'
+      +(owned?'':'<span class="icost">'+u.cost+' PAT</span>');
+    el.appendChild(div);
+  });
+}
+
+function buyUpg(id){
+  const u=UPGRADES.find(x=>x.id===id);if(!u||!canBuy(u))return;
+  coins-=u.cost;ownedUpg.add(id);localStorage.setItem('gU2',JSON.stringify([...ownedUpg]));
+  try{u.fn();}catch(e){}updateUI();renderShop();checkAchs();
+  showBadge({icon:u.icon,name:u.name+' desbloqueado!'});
+}
+
+// Restaurar upgrades
+function restoreUpg(){try{ownedUpg.forEach(id=>{const u=UPGRADES.find(x=>x.id===id);if(u){try{u.fn();}catch(e){}}});}catch(e){}}
+
+// ══════════════════════════════════════════════════════
+// LOJA DO GATO
+// ══════════════════════════════════════════════════════
+const LOJA=[
+  {id:'l_peixe',icon:'🐟',name:'Peixinho Fresco',desc:'2x patinhas por 2 minutos!',cost:50,fn:()=>{const o=coinsMulti;coinsMulti*=2;setTimeout(()=>{coinsMulti=o;showBadge({icon:'🐟',name:'Peixinho acabou...'});},120000);showBadge({icon:'🐟',name:'2x patinhas por 2min!'});}},
+  {id:'l_catnip',icon:'🌿',name:'Catnip',desc:'3x mais rápido por 30s!',cost:80,fn:()=>{const o=moveSpeed;moveSpeed=Math.floor(moveSpeed/3);startMoving();setTimeout(()=>{moveSpeed=o;startMoving();showBadge({icon:'🌿',name:'Catnip acabou...'});},30000);showBadge({icon:'🌿',name:'HIPERATIVO por 30s!'});}},
+];
+function renderLoja(){
+  const el=document.getElementById('lojaList');if(!el)return;
+  el.innerHTML='';
+  LOJA.forEach(item=>{
+    const can=coins>=item.cost;
+    const div=document.createElement('div');
+    div.className='icard'+(can?' can':'');
+    if(!can)div.style.opacity='.6';
+    if(can)div.onclick=()=>buyLoja(item.id);
+    div.innerHTML='<span class="iicon">'+item.icon+'</span>'
+      +'<div class="iinfo"><div class="iname">'+item.name+'</div>'
+      +'<div class="idesc">'+item.desc+'</div></div>'
+      +'<span class="icost">'+item.cost+' PAT</span>';
+    el.appendChild(div);
+  });
+}
+function buyLoja(id){const item=LOJA.find(x=>x.id===id);if(!item||coins<item.cost)return;coins-=item.cost;try{item.fn();}catch(e){}updateUI();renderLoja();}
+
+// ══════════════════════════════════════════════════════
+// FEATURES ESPECIAIS
+// ══════════════════════════════════════════════════════
+function spawnMouse(){
+  const m=document.createElement('div');m.style.cssText='position:absolute;font-size:1.1rem;z-index:15;pointer-events:none;transition:left .5s,top .5s;';m.textContent='🐭';document.getElementById('kb').appendChild(m);
+  setInterval(()=>{const k=pickKey('');const p=getKeyPos(k);if(p){m.style.left=p.x+'px';m.style.top=p.y+'px';moveTo(pos1,'catEl',k);setTimeout(()=>pressKey(k),500);}},moveSpeed*1.3);
+}
+function spawnNovelo(){
+  setInterval(()=>{if(Math.random()<0.05){const d=document.createElement('div');d.style.cssText='position:fixed;font-size:2rem;z-index:400;pointer-events:none;animation:pop .3s ease;';const kb=document.getElementById('kb').getBoundingClientRect();d.style.left=(kb.left+Math.random()*kb.width)+'px';d.style.top=(kb.top+20)+'px';d.textContent='🧶';document.body.appendChild(d);if(moveInt)clearInterval(moveInt);setTimeout(()=>{d.remove();startMoving();},2000);}},5000);
+}
+function spawnFish(){
+  const f=document.createElement('div');f.style.cssText='position:absolute;font-size:1rem;z-index:14;pointer-events:none;transition:left 2.5s linear;top:5px;left:0;';f.textContent='🐟';document.getElementById('kb').appendChild(f);
+  let fishDir=true;
+  setInterval(()=>{try{const kb=document.getElementById('kb');const w=kb?kb.offsetWidth:300;fishDir=!fishDir;f.style.left=fishDir?(w-30)+'px':'0px';f.textContent=fishDir?'🐟':'🐠';if(Math.abs(parseInt(f.style.left)-pos1.x)<80){coins+=50;updateUI();showBadge({icon:'🐟',name:'+50 PAT!'});}}catch(e){}},2800);
+}
+function showFato(){
+  const fatos=['Gatos passam 70% do tempo dormindo!','Gatos fazem mais de 100 sons!','Gatos nao sentem doce!','Um gato tem 230 ossos!','Piscada lenta = confio em voce!'];
+  showBadge({icon:'🎓',name:fatos[Math.floor(Math.random()*fatos.length)]});
+}
+
+// ══════════════════════════════════════════════════════
+// FOTO DO TECLADO (HEATMAP)
+// ══════════════════════════════════════════════════════
+function downloadKeyPhoto(){
+  try{
+    const kb=document.getElementById('kb');
+    if(!kb){showBadge({icon:'❌',name:'Teclado nao encontrado!'});return;}
+    const rect=kb.getBoundingClientRect();
+    if(!rect.width||!rect.height){showBadge({icon:'❌',name:'Teclado sem tamanho!'});return;}
+
+    const cv=document.createElement('canvas');
+    cv.width=Math.ceil(rect.width)+20;
+    cv.height=Math.ceil(rect.height)+55;
+    const ctx2=cv.getContext('2d');
+    if(!ctx2){showBadge({icon:'❌',name:'Canvas nao suportado!'});return;}
+
+    // Fundo
+    ctx2.fillStyle='#ffecd2';ctx2.fillRect(0,0,cv.width,cv.height);
+    ctx2.font='bold 13px monospace';ctx2.fillStyle='#c05';ctx2.textAlign='center';
+    ctx2.fillText(catName+' - Heatmap - '+keysPressed+' teclas',cv.width/2,18);
+
+    const maxH=Math.max(...Object.values(keyCount),1);
+    allKeys.forEach(k=>{
+      try{
+        const el=keyEls[k];if(!el)return;
+        const er=el.getBoundingClientRect();
+        if(!er.width)return;
+        const hits=keyCount[k]||0;
+        const heat=hits/maxH;
+        const r=Math.floor(255*heat),g=Math.floor(200*(1-heat)),b=50;
+        ctx2.fillStyle='rgb('+r+','+g+','+b+')';
+        ctx2.fillRect(er.left-rect.left+10, er.top-rect.top+25, er.width-4, er.height-4);
+        ctx2.fillStyle='#fff';
+        ctx2.font='bold 8px monospace';
+        ctx2.textAlign='center';
+        const cx=er.left-rect.left+10+er.width/2;
+        const cy=er.top-rect.top+25+er.height/2+3;
+        ctx2.fillText(k==='ESPACO'?'_':k, cx, cy);
+        if(hits){
+          ctx2.fillStyle='#ffd700';
+          ctx2.font='6px monospace';
+          ctx2.fillText(String(hits), cx, er.top-rect.top+25+er.height-2);
+        }
+      }catch(e2){}
+    });
+
+    const a=document.createElement('a');
+    a.href=cv.toDataURL();
+    a.download=catName+'_heatmap.png';
+    a.click();
+    showBadge({icon:'📷',name:'Mapa salvo!'});
+  }catch(e){
+    showBadge({icon:'❌',name:'Erro no mapa: '+e.message});
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// MODAL HELPERS
+// ══════════════════════════════════════════════════════
+function openModal(id){
+  if(id==='shopModal')renderShop();
+  if(id==='lojaModal')renderLoja();
+  if(id==='rankModal')try{carregarRanking();}catch(e){}
+  if(id==='dailyModal')try{renderDailyMissions();}catch(e){}
+  if(id==='configModal'){document.getElementById('catNameInp').value=catName;document.getElementById('bdayInp').value=bday;const sw=document.getElementById('sw_'+catColor);if(sw){document.querySelectorAll('[id^="sw_"]').forEach(e=>e.classList.remove('sel'));sw.classList.add('sel');}}
+  if(id==='endModal'){saveRanking();
+    const el=Math.floor((Date.now()-startTime)/1000),m=Math.floor(el/60),s=el%60;
+    const _el_eKeys=document.getElementById('eKeys');if(_el_eKeys)_el_eKeys.textContent=keysPressed;
+    const _el_eTime=document.getElementById('eTime');if(_el_eTime)_el_eTime.textContent=m+':'+(s<10?'0':'')+s;
+    const _el_eKpm=document.getElementById('eKpm');if(_el_eKpm)_el_eKpm.textContent=el>0?Math.round(keysPressed/(el/60)):0;
+    const _el_eRec=document.getElementById('eRec');if(_el_eRec)_el_eRec.textContent=record;
+    const _el_eCatName=document.getElementById('eCatName');if(_el_eCatName)_el_eCatName.textContent=catName;
+    const _el_ePct=document.getElementById('ePct');if(_el_ePct)_el_ePct.textContent=Math.round(Object.keys(keyCount).length/allKeys.length*100)+'%';
+    const fav=Object.entries(keyCount).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]).join(', ');
+    const _el_eCarta=document.getElementById('eCarta');if(_el_eCarta)_el_eCarta.textContent='Pisou em '+keysPressed+' teclas! Favoritas: '+fav;
+    history.unshift({keys:keysPressed,time:m+':'+s,date:new Date().toLocaleDateString('pt-BR')});
+    if(history.length>10)history=history.slice(0,10);localStorage.setItem('gH2',JSON.stringify(history));
+  }
+  document.getElementById(id).classList.add('show');
+}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+// ══════════════════════════════════════════════════════
+// 👑 MODO ADMIN
+// ══════════════════════════════════════════════════════
+function openAdmin(){
+  document.getElementById('adminSenhaInp').value='';
+  const _el_adminErro=document.getElementById('adminErro');if(_el_adminErro)_el_adminErro.textContent='';
+  openModal('adminLogin');
+}
+function checkAdminSenha(){
+  const senha=document.getElementById('adminSenhaInp').value;
+  if(senha!=='jojo2008'){const _el_adminErro=document.getElementById('adminErro');if(_el_adminErro)_el_adminErro.textContent='Senha errada! Tenta de novo...';return;}
+  closeModal('adminLogin');
+
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#1a0030,#0d001a);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Comic Sans MS,cursive;';
+  ov.innerHTML = `
+    <div style="background:linear-gradient(135deg,#2a0050,#1a0030);border:4px solid #ffd700;border-radius:24px;padding:1.2rem;max-width:320px;width:90%;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:.4rem;">👑</div>
+      <div style="font-size:1rem;color:#ffd700;font-weight:900;margin-bottom:.2rem;">MODO ADMIN</div>
+      <div style="font-size:.6rem;color:#aa88ff;margin-bottom:.8rem;">Acesso do Jojo</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.3rem;margin-bottom:.6rem;max-height:60vh;overflow-y:auto;">
+        <button onclick="adminAcao('coins')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a1000;color:#ffd700;border:2px solid #ffd700;border-radius:10px;cursor:pointer;font-weight:700;">+1000 Patinhas</button>
+        <button onclick="adminAcao('allupg')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#001a00;color:#44ff88;border:2px solid #44ff88;border-radius:10px;cursor:pointer;font-weight:700;">Todos Upgrades</button>
+        <button onclick="adminAcao('speed')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#00001a;color:#4488ff;border:2px solid #4488ff;border-radius:10px;cursor:pointer;font-weight:700;">Vel. Máxima</button>
+        <button onclick="adminAcao('cats')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a001a;color:#ff88ff;border:2px solid #ff88ff;border-radius:10px;cursor:pointer;font-weight:700;">3 Gatos!</button>
+        <button onclick="adminAcao('mega')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a0800;color:#ff8800;border:2px solid #ff8800;border-radius:10px;cursor:pointer;font-weight:700;">Mega Patinhas</button>
+        <button onclick="adminAcao('rainbow')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#0a0a00;color:#ff44cc;border:2px solid #ff44cc;border-radius:10px;cursor:pointer;font-weight:700;">Arco-iris</button>
+        <button onclick="adminAcao('bolinha')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a0010;color:#ff88cc;border:2px solid #ff88cc;border-radius:10px;cursor:pointer;font-weight:700;">Bolinha La</button>
+        <button onclick="adminAcao('invisible')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#0a0a1a;color:#aaaaff;border:2px solid #aaaaff;border-radius:10px;cursor:pointer;font-weight:700;">Invisivel</button>
+        <button onclick="adminAcao('mirror')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#001a1a;color:#44ffff;border:2px solid #44ffff;border-radius:10px;cursor:pointer;font-weight:700;">Espelho</button>
+        <button onclick="adminAcao('giant')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a1a00;color:#ffff44;border:2px solid #ffff44;border-radius:10px;cursor:pointer;font-weight:700;">Gigante</button>
+        <button onclick="adminAcao('halloween')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#0a0500;color:#ff8800;border:2px solid #ff8800;border-radius:10px;cursor:pointer;font-weight:700;">Halloween</button>
+        <button onclick="adminAcao('natal')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#001000;color:#44ff44;border:2px solid #44ff44;border-radius:10px;cursor:pointer;font-weight:700;">Natal</button>
+        <button onclick="adminAcao('fogo')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a0000;color:#ff4400;border:2px solid #ff4400;border-radius:10px;cursor:pointer;font-weight:700;">Fogo</button>
+        <button onclick="adminAcao('disco')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#0a001a;color:#ff44ff;border:2px solid #ff44ff;border-radius:10px;cursor:pointer;font-weight:700;">Disco</button>
+        <button onclick="adminAcao('retro')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#001a00;color:#00ff88;border:2px solid #00ff88;border-radius:10px;cursor:pointer;font-weight:700;">Retro</button>
+        <button onclick="adminAcao('espaco')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#00001a;color:#8888ff;border:2px solid #8888ff;border-radius:10px;cursor:pointer;font-weight:700;">Espaco</button>
+        <button onclick="adminAcao('aquario')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#001020;color:#44aaff;border:2px solid #44aaff;border-radius:10px;cursor:pointer;font-weight:700;">Aquario</button>
+        <button onclick="adminAcao('relampago')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#0a0a00;color:#ffff00;border:2px solid #ffff00;border-radius:10px;cursor:pointer;font-weight:700;">Relampago</button>
+        <button onclick="adminAcao('pirata')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a0a00;color:#ffaa44;border:2px solid #ffaa44;border-radius:10px;cursor:pointer;font-weight:700;">Pirata</button>
+        <button onclick="adminAcao('heroi')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#00001a;color:#4488ff;border:2px solid #4488ff;border-radius:10px;cursor:pointer;font-weight:700;">Super Heroi</button>
+        <button onclick="adminAcao('chef')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a0a0a;color:#ff8844;border:2px solid #ff8844;border-radius:10px;cursor:pointer;font-weight:700;">Chef</button>
+        <button onclick="adminAcao('detetive')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#0a0a0a;color:#aaaaaa;border:2px solid #aaaaaa;border-radius:10px;cursor:pointer;font-weight:700;">Detetive</button>
+        <button onclick="adminAcao('areia')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a1000;color:#ccaa44;border:2px solid #ccaa44;border-radius:10px;cursor:pointer;font-weight:700;">Areia</button>
+        <button onclick="adminAcao('asa')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#001a1a;color:#44ffcc;border:2px solid #44ffcc;border-radius:10px;cursor:pointer;font-weight:700;">Asas</button>
+        <button onclick="adminAcao('dormir')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a0020;color:#aa88ff;border:2px solid #aa88ff;border-radius:10px;cursor:pointer;font-weight:700;">Dormir</button>
+        <button onclick="adminAcao('acordar')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#002000;color:#88ff88;border:2px solid #88ff88;border-radius:10px;cursor:pointer;font-weight:700;">Acordar</button>
+        <button onclick="adminAcao('confete')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a001a;color:#ff88ff;border:2px solid #ff88ff;border-radius:10px;cursor:pointer;font-weight:700;">Confete</button>
+        <button onclick="adminAcao('relogio')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#0a0a00;color:#ffcc44;border:2px solid #ffcc44;border-radius:10px;cursor:pointer;font-weight:700;">Relogio</button>
+        <button onclick="adminAcao('vel_input')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#001a00;color:#88cc44;border:2px solid #88cc44;border-radius:10px;cursor:pointer;font-weight:700;">Velocidade</button>
+        <button onclick="adminAcao('clone')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a0010;color:#ff44aa;border:2px solid #ff44aa;border-radius:10px;cursor:pointer;font-weight:700;">+ Clonar Gato</button>
+        <button onclick="adminAcao('matrix')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#001100;color:#00ff44;border:2px solid #00ff44;border-radius:10px;cursor:pointer;font-weight:700;">Matrix</button>
+        <button onclick="adminAcao('rainbow_kb')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#0a0010;color:#ff44ff;border:2px solid #ff44ff;border-radius:10px;cursor:pointer;font-weight:700;">KB Arco-iris</button>
+        <button onclick="adminAcao('bigtext')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#100a00;color:#ffaa00;border:2px solid #ffaa00;border-radius:10px;cursor:pointer;font-weight:700;">Texto Grande</button>
+        <button onclick="adminAcao('bounce')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#00100a;color:#44ffaa;border:2px solid #44ffaa;border-radius:10px;cursor:pointer;font-weight:700;">Pular</button>
+        <button onclick="adminAcao('selfie')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#0a0a10;color:#aaaaff;border:2px solid #aaaaff;border-radius:10px;cursor:pointer;font-weight:700;">Selfie</button>
+        <button onclick="adminAcao('sino')" style="font-family:inherit;font-size:.65rem;padding:.4rem;background:#1a1a0a;color:#ffeeaa;border:2px solid #ffeeaa;border-radius:10px;cursor:pointer;font-weight:700;">Sino Vogal</button>
+      </div>
+      <div style="font-size:.5rem;color:#664488;margin-bottom:.6rem;">Criado por Jojo 🐱</div>
+      <button onclick="this.parentElement.parentElement.remove()" style="width:100%;font-family:inherit;font-size:.7rem;padding:.4rem;background:linear-gradient(135deg,#660099,#aa44ff);color:#fff;border:none;border-radius:12px;cursor:pointer;font-weight:700;">✅ Fechar</button>
+    </div>`;
+  ov.addEventListener('click', e=>{ if(e.target===ov) ov.remove(); });
+  document.body.appendChild(ov);
+}
+
+
+function adminAcao(tipo){
+  const kb=document.getElementById('kb');
+  // Modos de visual do teclado
+  if(tipo==='invisible'){kb.style.opacity=kb.style.opacity==='0.15'?'1':'0.15';showBadge({icon:'👻',name:'Teclado '+(kb.style.opacity==='0.15'?'invisível':'visível')+'!'});}
+  else if(tipo==='mirror'){kb.style.transform=kb.style.transform?'':'scaleX(-1)';showBadge({icon:'🪞',name:'Espelho!'});}
+  else if(tipo==='giant'){kb.style.transform=(kb.style.transform||'').includes('scale(1.8)')?'':'scale(1.8) translateY(20px)';showBadge({icon:'🔍',name:'Gigante!'});}
+  else if(tipo==='halloween'){document.body.style.background='linear-gradient(135deg,#1a0500,#0a0200)';kb.style.background='linear-gradient(135deg,#1a0800,#0a0400)';for(let i=0;i<10;i++){setTimeout(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:'+Math.random()*100+'%;top:'+Math.random()*80+'%;font-size:'+(1+Math.random())+'rem;pointer-events:none;z-index:1;opacity:.5;';d.textContent=['🎃','👻','🕷️','🦇'][Math.floor(Math.random()*4)];document.body.appendChild(d);setTimeout(()=>d.remove(),8000);},i*200);}showBadge({icon:'🎃',name:'Modo Halloween!'});}
+  else if(tipo==='natal'){document.body.style.background='linear-gradient(135deg,#001500,#002800)';kb.style.background='linear-gradient(135deg,#003a00,#005a00)';setHat('🎅');for(let i=0;i<15;i++){setTimeout(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:'+Math.random()*100+'%;top:-10px;font-size:.7rem;pointer-events:none;z-index:1;animation:fall '+(2+Math.random()*3)+'s linear '+(Math.random()*2)+'s infinite;';d.textContent='❄';document.body.appendChild(d);},i*100);}showBadge({icon:'🎄',name:'Feliz Natal!'});}
+  else if(tipo==='fogo'){document.body.style.background='#0a0000';kb.style.background='linear-gradient(135deg,#330000,#550000)';document.querySelectorAll('.key').forEach(k=>{k.style.background='linear-gradient(135deg,#330000,#551100)';k.style.color='#ff6600';});showBadge({icon:'🔥',name:'Modo Fogo!'});}
+  else if(tipo==='disco'){let c2=0;const di=setInterval(()=>{const cols=['#ff0088','#0088ff','#00ff88','#ff8800','#8800ff','#00ffff'];kb.style.background=cols[c2%cols.length];document.querySelectorAll('.key').forEach((k,i)=>k.style.background=cols[(c2+i)%cols.length]);c2++;},200);setTimeout(()=>{clearInterval(di);},30000);showBadge({icon:'🪩',name:'Modo Disco! 30s!'});}
+  else if(tipo==='retro'){document.body.style.background='#000';kb.style.background='#001100';document.querySelectorAll('.key').forEach(k=>{k.style.background='#001100';k.style.color='#00ff44';k.style.borderColor='#00aa33';});document.getElementById('title').style.color='#00ff44';showBadge({icon:'💾',name:'Modo Retro!'});}
+  else if(tipo==='espaco'){document.body.style.background='#000011';kb.style.background='linear-gradient(135deg,#000033,#000066)';setHat('👨‍🚀');for(let i=0;i<20;i++){const s=document.createElement('div');s.style.cssText='position:fixed;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;font-size:.4rem;pointer-events:none;color:#fff;z-index:0;animation:twinkle '+(1+Math.random()*2)+'s ease-in-out infinite;';s.textContent='★';document.body.appendChild(s);}showBadge({icon:'🚀',name:'Modo Espaço!'});}
+  else if(tipo==='aquario'){document.body.style.background='linear-gradient(180deg,#001a33,#003366)';kb.style.background='linear-gradient(135deg,#002244,#003355)';setBgAnim('fish');showBadge({icon:'🐠',name:'Modo Aquário!'});}
+  else if(tipo==='relampago'){const o=moveSpeed;moveSpeed=80;startMoving();document.getElementById('catEl').style.filter='drop-shadow(0 0 15px #ffff00) drop-shadow(0 0 30px #ff8800)';setTimeout(()=>{moveSpeed=o;startMoving();document.getElementById('catEl').style.filter='';},10000);showBadge({icon:'⚡',name:'RELÂMPAGO! 10s!'});}
+  else if(tipo==='pirata'){setHat('🏴‍☠️');showBadge({icon:'🏴‍☠️',name:'Gato Pirata!'});}
+  else if(tipo==='heroi'){setHat('🦸');document.getElementById('catEl').style.filter='drop-shadow(0 0 8px #4488ff)';showBadge({icon:'🦸',name:'Super Herói!'});}
+  else if(tipo==='chef'){setHat('👨‍🍳');showBadge({icon:'👨‍🍳',name:'Gato Chef!'});}
+  else if(tipo==='detetive'){setHat('🕵️');showBadge({icon:'🔍',name:'Gato Detetive!'});}
+  else if(tipo==='areia'){moveSpeed=moveSpeed*2;startMoving();showBadge({icon:'⏳',name:'Modo Areia! Mais devagar...'});setTimeout(()=>{moveSpeed=moveSpeed/2;startMoving();},30000);}
+  else if(tipo==='asa'){document.getElementById('catEl').style.filter='drop-shadow(0 -4px 8px #88aaff)';setHat('🪽');showBadge({icon:'🪽',name:'Gato Voador!'});}
+  else if(tipo==='dormir'){if(moveInt)clearInterval(moveInt);moveInt=null;showBadge({icon:'😴',name:'Gato dormindo! Zzz...'});}
+  else if(tipo==='acordar'){startMoving();showBadge({icon:'😺',name:'O gato acordou!'});}
+  else if(tipo==='confete'){
+    if(confeteInt){clearInterval(confeteInt);confeteInt=null;showBadge({icon:'🎊',name:'Confete parado!'});}
+    else{confeteInt=setInterval(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:'+Math.random()*100+'%;top:-15px;font-size:1rem;pointer-events:none;z-index:400;animation:fall '+(1+Math.random()*2)+'s ease-in forwards;';d.textContent=['🎉','🎊','⭐','🌟','💫'][Math.floor(Math.random()*5)];document.body.appendChild(d);setTimeout(()=>d.remove(),3000);},200);showBadge({icon:'🎊',name:'CONFETE! Clique de novo pra parar!'});}
+  }
+  else if(tipo==='relogio'){
+    let rEl=document.getElementById('adminClock');
+    if(rEl){rEl.remove();}else{
+      rEl=document.createElement('div');rEl.id='adminClock';
+      rEl.style.cssText='position:fixed;top:48px;right:5px;z-index:300;background:#fff;border:3px solid #ffd700;border-radius:12px;padding:.2rem .5rem;font-size:.7rem;font-weight:700;color:#c05;font-family:monospace;';
+      document.body.appendChild(rEl);
+      setInterval(()=>{const n=new Date();rEl.textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')+':'+n.getSeconds().toString().padStart(2,'0');},1000);
+      showBadge({icon:'🕐',name:'Relógio ativado!'});
+    }
+  }
+  else if(tipo==='vel_input'){
+    const v=prompt('Velocidade (1=lento, 10=turbo):');
+    if(v&&!isNaN(v)){const n=Math.max(1,Math.min(10,parseInt(v)));moveSpeed=Math.floor(2000/n);startMoving();showBadge({icon:'⚡',name:'Velocidade '+n+'!'});}
+  }
+  else if(tipo==='clone'){
+    cat2On=true;cat3On=true;
+    document.getElementById('cat2El').style.display='block';
+    document.getElementById('cat3El').style.display='block';
+    startMoving();showBadge({icon:'🐱',name:'3 gatos clonados!'});
+  }
+  else if(tipo==='sino'){
+    musicalMode=true;showBadge({icon:'🔔',name:'Sino das vogais ativado!'});
+  }
+  else if(tipo==='invisible'){document.getElementById('catEl').style.opacity=document.getElementById('catEl').style.opacity==='0.1'?'1':'0.1';showBadge({icon:'👻',name:'Gato invisível!'});}
+  // Original actions
+  else if(tipo==='coins'){coins+=1000;updateUI();showBadge({icon:'💰',name:'+1000 Patinhas!'});}
+  else if(tipo==='mega'){coins+=99999;updateUI();showBadge({icon:'💎',name:'+99999 Patinhas!'});}
+  else if(tipo==='allupg'){UPGRADES.forEach(u=>{if(!ownedUpg.has(u.id)){ownedUpg.add(u.id);try{u.fn();}catch(e){}}});localStorage.setItem('gU2',JSON.stringify([...ownedUpg]));updateUI();showBadge({icon:'⭐',name:'Todos upgrades!'});}
+  else if(tipo==='speed'){moveSpeed=100;startMoving();showBadge({icon:'💨',name:'Velocidade máxima!'});}
+  else if(tipo==='cats'){cat2On=true;cat3On=true;document.getElementById('cat2El').style.display='block';document.getElementById('cat3El').style.display='block';startMoving();showBadge({icon:'🐱',name:'3 gatos!'});}
+  else if(tipo==='rainbow'){rainbowMode=true;showBadge({icon:'🌈',name:'Arco-íris!'});}
+  else if(tipo==='bolinha'){spawnNovelo();showBadge({icon:'🔴',name:'Bolinha!'});}
+}
+
+// Código secreto: digitar "admin" no teclado real
+(function(){
+  let buf='';
+  document.addEventListener('keydown', e=>{
+    buf+=e.key.toLowerCase(); if(buf.length>5) buf=buf.slice(-5);
+    if(buf==='admin'){ buf=''; openAdmin(); }
+  });
+})();
+
+
+// ══════════════════════════════════════════════════════
+// 🎬 TELA DE TÍTULO
+// ══════════════════════════════════════════════════════
+function fecharTitulo(){
+  const el=document.getElementById('telaTitle');
+  if(el){el.style.animation='pop .3s ease reverse';setTimeout(()=>el.remove(),300);}
+}
+
+// ══════════════════════════════════════════════════════
+// 🌟 TÍTULO DO GATO (baseado no nível)
+// ══════════════════════════════════════════════════════
+const TITULOS=['Gatinho','Ronronador','Explorador','Pulador','Escalador','Ninja Felino','Mestre das Teclas','Lenda','Imortal','Deus dos Gatos'];
+const XP_LEVELS=[0,50,150,300,500,800,1200,1800,2600,3500];
+function getCatTitle(lvl){return TITULOS[Math.min(Math.floor((lvl-1)/1),TITULOS.length-1)]||'Deus dos Gatos';}
+function updateXPBar(){
+  const lvl=catLevel;
+  const curXP=keysPressed;
+  const curBase=XP_LEVELS[Math.min(lvl-1,XP_LEVELS.length-1)]||0;
+  const nextBase=XP_LEVELS[Math.min(lvl,XP_LEVELS.length-1)]||curBase+100;
+  const pct=Math.min(100,Math.round((curXP-curBase)/(nextBase-curBase)*100));
+  const bar=document.getElementById('xpBar');if(bar)bar.style.width=pct+'%';
+  const lbl=document.getElementById('xpLabel');if(lbl)lbl.textContent='XP: '+(curXP-curBase)+' / '+(nextBase-curBase);
+  const tit=document.getElementById('levelTitle');if(tit)tit.textContent=getCatTitle(lvl)+' Nv.'+lvl;
+}
+
+// ══════════════════════════════════════════════════════
+// ⭐ CHUVA DE ESTRELAS (ao bater recorde)
+// ══════════════════════════════════════════════════════
+function starRain(){
+  for(let i=0;i<15;i++){
+    setTimeout(()=>{
+      const d=document.createElement('div');
+      d.style.cssText='position:fixed;left:'+Math.random()*100+'%;top:-20px;font-size:'+(0.8+Math.random()*0.8)+'rem;pointer-events:none;z-index:500;animation:fall '+(1+Math.random()*1.5)+'s ease-in forwards;';
+      d.textContent=['⭐','🌟','✨'][Math.floor(Math.random()*3)];
+      document.body.appendChild(d);setTimeout(()=>d.remove(),2500);
+    },i*80);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// 🦶 PATINHAS NA TELA (velocidade alta)
+// ══════════════════════════════════════════════════════
+function showScreenPaw(){
+  if(moveSpeed>400)return;// só aparece se rápido
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;left:'+Math.random()*90+'%;top:'+Math.random()*80+'%;font-size:'+(0.6+Math.random()*0.6)+'rem;pointer-events:none;z-index:3;opacity:.5;animation:fadeOut 2s ease forwards;';
+  d.textContent='🐾';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),2000);
+}
+
+// ══════════════════════════════════════════════════════
+// 🎵 SONS PERSONALIZADOS
+// ══════════════════════════════════════════════════════
+let soundMode='none'; // none, mia, pop, sino, beep
+const SOUND_MODES=['none','mia','pop','beep','sino'];
+function playCustomSound(k){
+  if(soundMode==='none')return;
+  try{
+    if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+    if(soundMode==='mia'){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=800;o.frequency.exponentialRampToValueAtTime(600,ac.currentTime+.15);
+      g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.2);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.22);
+    } else if(soundMode==='pop'){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=400;
+      g.gain.setValueAtTime(.1,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.05);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.06);
+    } else if(soundMode==='sino'){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=1200;
+      g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.55);
+    } else {sfx(300,'square');}
+  }catch(e){}
+}
+// Add sound selector to config
+function openSoundPicker(){
+  const opts=['🔇 Silencioso','😺 Mia','💥 Pop','🎵 Beep','🔔 Sino'];
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:500;background:#fff;border:3px solid #ff69b4;border-radius:16px;padding:.6rem;display:flex;gap:.4rem;';
+  opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.style.cssText='font-family:inherit;font-size:.7rem;padding:.3rem .5rem;background:#fff0f8;border:2px solid #ffb6c1;border-radius:8px;cursor:pointer;';
+    b.textContent=o;
+    b.onclick=()=>{soundMode=SOUND_MODES[i];d.remove();showBadge({icon:'🔔',name:'Som: '+o});};
+    d.appendChild(b);
+  });
+  document.body.appendChild(d);setTimeout(()=>d.remove(),5000);
+}
+
+// ══════════════════════════════════════════════════════
+// 📊 PONTUAÇÃO MÁXIMA POR MINUTO
+// ══════════════════════════════════════════════════════
+let maxPerMin=0,minKPs=0,minTimer=null;
+function startMinTimer(){
+  minKPs=keysPressed;
+  clearInterval(minTimer);
+  minTimer=setInterval(()=>{
+    const diff=keysPressed-minKPs;
+    if(diff>maxPerMin){maxPerMin=diff;const el=document.getElementById('sMaxMin');if(el)el.textContent=maxPerMin;}
+    minKPs=keysPressed;
+  },60000);
+}
+
+// ══════════════════════════════════════════════════════
+// 🎯 MENSAGEM PERSONALIZADA (1000 teclas)
+// ══════════════════════════════════════════════════════
+let mensagem1000=localStorage.getItem('gMsg')||'Que gato incrivel!';
+function setMensagem(){
+  const m=prompt('Mensagem ao chegar em 1000 teclas:');
+  if(m){mensagem1000=m;localStorage.setItem('gMsg',m);showBadge({icon:'💬',name:'Mensagem salva!'});}
+}
+
+// ══════════════════════════════════════════════════════
+// 🔥 COMBO VISUAL
+// ══════════════════════════════════════════════════════
+function updateComboVisual(){
+  const catEl=document.getElementById('catEl');if(!catEl)return;
+  if(combo>=20){catEl.style.filter='drop-shadow(0 0 10px #ff4400) drop-shadow(0 0 20px #ff0000)';}
+  else if(combo>=10){catEl.style.filter='drop-shadow(0 0 8px #ffaa00)';}
+  else{catEl.style.filter='';}
+}
+
+// ══════════════════════════════════════════════════════
+// 🏅 CONQUISTA SECRETA
+// ══════════════════════════════════════════════════════
+// Desbloqueada: digitar "GATO" nas teclas em ordem
+let secretBuf='';
+function checkSecretAch(k){
+  try{
+  secretBuf+=k;if(secretBuf.length>4)secretBuf=secretBuf.slice(-4);
+  if(secretBuf==='GATO'&&!earnedAchs.has('asecret')){
+    earnedAchs.add('asecret');localStorage.setItem('gA2',JSON.stringify([...earnedAchs]));
+    showBadge({icon:'🔮',name:'CONQUISTA SECRETA: Você digitou GATO!'});
+    for(let i=0;i<20;i++)setTimeout(()=>{try{const d=document.createElement('div');d.style.cssText='position:fixed;left:'+Math.random()*100+'%;top:-20px;font-size:1rem;pointer-events:none;z-index:500;animation:fall '+(1+Math.random())+'s ease-in forwards;';d.textContent='🐱';document.body.appendChild(d);setTimeout(()=>d.remove(),2000);}catch(e){}},i*100);
+  }
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════════════════
+// 🎖️ BADGE DE SESSÃO (ao desistir)
+// ══════════════════════════════════════════════════════
+function showSessionBadge(){
+  const el=Math.floor((Date.now()-startTime)/1000);
+  const m=Math.floor(el/60),s=el%60;
+  const fav=Object.entries(keyCount).sort((a,b)=>b[1]-a[1])[0];
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5000;background:linear-gradient(135deg,#fff0f8,#ffe0f5);border:4px solid #ffd700;border-radius:24px;padding:1.2rem;text-align:center;font-family:Comic Sans MS,cursive;max-width:280px;width:90%;animation:pop .4s ease;';
+  d.innerHTML='<div style="font-size:1.5rem;">🎖️</div>'
+    +'<div style="font-size:.9rem;font-weight:900;color:#c05;margin:.3rem 0;">Sessão Concluída!</div>'
+    +'<div style="font-size:.65rem;color:#a05;line-height:2;">'
+    +'🐾 <strong>'+keysPressed+'</strong> teclas<br>'
+    +'⏱️ <strong>'+m+'m'+s+'s</strong><br>'
+    +'⭐ Favorita: <strong>'+(fav?fav[0]:'-')+'</strong><br>'
+    +'💰 Patinhas: <strong>'+coins+'</strong><br>'
+    +'🏆 Nível: <strong>'+catLevel+' — '+getCatTitle(catLevel)+'</strong>'
+    +'</div>'
+    +'<button onclick="this.parentElement.remove()" style="width:100%;margin-top:.6rem;font-family:inherit;font-size:.8rem;padding:.4rem;background:linear-gradient(135deg,#ff69b4,#ff1493);color:#fff;border:3px solid #fff;border-radius:40px;cursor:pointer;font-weight:900;">OK!</button>';
+  document.body.appendChild(d);
+  setTimeout(()=>{if(d.parentNode)d.remove();},6000);
+}
+
+// ══════════════════════════════════════════════════════
+// 🌐 FIREBASE RANKING
+// ══════════════════════════════════════════════════════
+let db=null;
+try{
+  if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyC7K_example",projectId:"sistemacomercial-90f51"});
+  db=firebase.firestore();
+}catch(e){}
+
+async function saveRanking(){
+  if(!db||!catName||catName==='Mimi')return;
+  try{
+    await db.collection('gatoRanking').doc(catName).set({
+      nome:catName,teclas:keysPressed,nivel:catLevel,titulo:getCatTitle(catLevel),
+      at:firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════════════════
+// 🎵 MÚSICA NOTURNA
+// ══════════════════════════════════════════════════════
+const NOTES_NOITE=[261,293,329,261,293,349,261];
+const NOTES_DIA=[523,587,659,698,784,880,987,1046];
+function getMusicNotes(){
+  const h=new Date().getHours();
+  return (h>=20||h<6)?NOTES_NOITE:NOTES_DIA;
+}
+
+// ══════════════════════════════════════════════════════
+// 👥 AMIGOS ONLINE (Firebase presence)
+// ══════════════════════════════════════════════════════
+let onlineCount=1;
+async function updateOnline(){
+  if(!db)return;
+  try{
+    const snap=await db.collection('gatoOnline').where('at','>',(Date.now()-120000)).get();
+    onlineCount=snap.size+1;
+    const el=document.getElementById('sOnline');if(el)el.textContent=onlineCount;
+    await db.collection('gatoOnline').doc(catName||'anon').set({at:Date.now()});
+  }catch(e){}
+}
+setInterval(updateOnline,60000);
+
+// ══════════════════════════════════════════════════════
+// ⚡ ADMIN AÇÕES EXPANDIDAS
+// ══════════════════════════════════════════════════════
+let confeteInt=null;
+
+
+
+// ══════════════════════════════════════════════════════
+// ⭐ CHUVA DE ESTRELAS
+// ══════════════════════════════════════════════════════
+function starRain(){
+  for(let i=0;i<20;i++){
+    setTimeout(()=>{
+      const d=document.createElement('div');
+      d.style.cssText='position:fixed;left:'+Math.random()*100+'%;top:-20px;font-size:'+(0.7+Math.random())+'rem;pointer-events:none;z-index:500;animation:fall '+(1+Math.random()*1.5)+'s ease-in forwards;';
+      d.textContent=['⭐','🌟','✨','💫'][Math.floor(Math.random()*4)];
+      document.body.appendChild(d);setTimeout(()=>d.remove(),2500);
+    },i*60);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// 📊 XP BAR / TÍTULO
+// ══════════════════════════════════════════════════════
+const TITULOS2=['Gatinho','Ronronador','Explorador','Pulador','Ninja Felino','Mestre','Lenda','Imortal','Semideus','Deus dos Gatos'];
+const XP_REQS=[0,50,150,300,500,800,1200,1800,2600,3500];
+function getCatTitulo(lvl){return TITULOS2[Math.min(lvl-1,TITULOS2.length-1)]||'Deus dos Gatos';}
+function updateXPBar(){
+  const lvl=Math.max(1,catLevel);
+  const curBase=XP_REQS[Math.min(lvl-1,XP_REQS.length-1)]||0;
+  const nextBase=XP_REQS[Math.min(lvl,XP_REQS.length-1)]||(curBase+500);
+  const pct=Math.min(100,Math.max(0,Math.round((keysPressed-curBase)/(nextBase-curBase)*100)));
+  const bar=document.getElementById('xpBar');if(bar)bar.style.width=pct+'%';
+  const lbl=document.getElementById('xpLbl');if(lbl)lbl.textContent=(keysPressed-curBase)+' / '+(nextBase-curBase)+' XP';
+  const tit=document.getElementById('catTitulo');if(tit)tit.textContent=getCatTitulo(lvl)+' Nv.'+lvl;
+  const _el_sLevel=document.getElementById('sLevel');if(_el_sLevel)_el_sLevel.textContent=lvl;
+}
+
+// ══════════════════════════════════════════════════════
+// 🌐 RANKING FIREBASE
+// ══════════════════════════════════════════════════════
+async function entrarRanking(){
+  const inp=document.getElementById('rankNameInp');
+  const nome=(inp&&inp.value.trim())||catName;
+  if(!nome||nome==='Mimi'){showBadge({icon:'❌',name:'Coloca seu apelido primeiro!'});return;}
+  if(!db){showBadge({icon:'❌',name:'Sem conexão Firebase!'});return;}
+  try{
+    await db.collection('gatoRanking2').doc(nome).set({
+      nome,teclas:keysPressed,nivel:catLevel,
+      titulo:getCatTitulo(catLevel),coins,
+      at:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    showBadge({icon:'📡',name:'Você está no ranking!'});
+    carregarRanking();
+  }catch(e){showBadge({icon:'❌',name:'Erro: '+e.message});}
+}
+async function carregarRanking(){
+  const el=document.getElementById('rankList');if(!el)return;
+  if(!db){el.innerHTML='<div style="text-align:center;color:#ccc;font-size:.6rem;">Firebase não conectado.</div>';return;}
+  el.innerHTML='<div style="text-align:center;font-size:.6rem;color:#d07;">Carregando...</div>';
+  try{
+    const snap=await db.collection('gatoRanking2').orderBy('teclas','desc').limit(10).get();
+    const medals=['🥇','🥈','🥉'];
+    let html='';let i=0;
+    snap.forEach(doc=>{
+      const d=doc.data();const me=d.nome===catName||d.nome===document.getElementById('rankNameInp')?.value;
+      html+='<div style="display:flex;align-items:center;gap:.4rem;padding:.3rem;border-bottom:2px solid #ffe0f0;font-size:.65rem;background:'+(me?'#fff0f8':'')+';">';
+      html+='<span>'+(medals[i]||'#'+(i+1))+'</span>';
+      html+='<span style="flex:1;color:'+(me?'#c05':'#a05')+';font-weight:'+(me?'700':'400')+';">'+d.nome+(me?' ◀':'')+'</span>';
+      html+='<span style="color:#ff69b4;">'+d.teclas+' teclas</span>';
+      html+='</div>';i++;
+    });
+    el.innerHTML=html||'<div style="text-align:center;color:#ccc;font-size:.6rem;">Nenhum jogador ainda!</div>';
+  }catch(e){el.innerHTML='<div style="text-align:center;color:#f44;font-size:.6rem;">Erro ao carregar.</div>';}
+}
+
+// ══════════════════════════════════════════════════════
+// 📅 MISSÕES DIÁRIAS (renderizar)
+// ══════════════════════════════════════════════════════
+function renderDailyMissions(){
+  const el=document.getElementById('dailyList');if(!el)return;
+  const dm=getDailyM();
+  if(!dm||!dm.m){el.innerHTML='<div style="text-align:center;font-size:.6rem;color:#ccc;">Erro nas missoes. Recarregue!</div>';return;}
+  let html='<div style="font-size:.6rem;color:#d07;text-align:center;margin-bottom:.5rem;">Resetam todo dia a meia-noite!</div>';
+  dm.m.forEach(m=>{
+    const done=dm.done.includes(m.id);
+    const val=m.type==='k'?keysPressed:m.type==='c'?combo:Object.keys(keyCount).length;
+    const pct=Math.min(100,Math.round(val/m.goal*100));
+    html+='<div style="background:'+(done?'#f0fff0':'#fff0f8')+';border:3px solid '+(done?'#88cc88':'#ffb6c1')+';border-radius:14px;padding:.5rem;margin-bottom:.4rem;">';
+    html+='<div style="display:flex;justify-content:space-between;font-size:.65rem;font-weight:700;color:'+(done?'#2a7a2a':'#c05')+'">';
+    html+='<span>'+(done?'✅ ':'')+m.txt+'</span><span>+'+m.rew+' PAT</span></div>';
+    html+='<div style="background:#ffd0e0;border-radius:4px;height:5px;margin-top:.3rem;overflow:hidden;">';
+    html+='<div style="width:'+pct+'%;height:100%;background:'+(done?'#44aa44':'linear-gradient(90deg,#ff69b4,#ff1493)')+';transition:width .4s;"></div></div>';
+    html+='<div style="font-size:.48rem;color:#a05;margin-top:.2rem;">'+Math.min(val,m.goal)+'/'+m.goal+(done?' — Completa!':'')+'</div>';
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+// ══════════════════════════════════════════════════════
+// 🎭 HUMOR DO GATO (balão de fala)
+// ══════════════════════════════════════════════════════
+const FALAS=[
+  'miau!','prrrrr...','*pisando*','que tecla boa!','nhac!','sonolento...','mais uma!',
+  'to com fome!','olha eu aqui!','*ronron*','bora!','yeeah!','tecla favorita!',
+];
+let falaTimer=null;
+function showFala(){
+  const catDom=document.getElementById('catEl');if(!catDom)return;
+  const kb=document.getElementById('kb').getBoundingClientRect();
+  const balao=document.createElement('div');
+  balao.style.cssText='position:fixed;background:#fff;border:3px solid #ff69b4;border-radius:12px;padding:.25rem .5rem;font-size:.6rem;font-weight:700;color:#c05;z-index:300;pointer-events:none;animation:pop .3s ease;white-space:nowrap;';
+  balao.textContent=FALAS[Math.floor(Math.random()*FALAS.length)];
+  balao.style.left=(kb.left+pos1.x+60)+'px';
+  balao.style.top=(kb.top+pos1.y-10)+'px';
+  document.body.appendChild(balao);
+  setTimeout(()=>balao.remove(),1500);
+}
+setInterval(()=>{if(Math.random()<0.08)showFala();},5000);
+
+// Hook XP bar update and starRain into pressKey
+// updateXPBar already called in pressKey directly
+// starRain hooked into updateRecord safely below
+
+// Load ranking when opening
+// openModal hooks moved into main openModal function directly
+
+
+// ══════════════════════════════════════════════════════
+// 🌡️ 1. HUMOR DO GATO (feliz/bravo/sonolento baseado em velocidade)
+// ══════════════════════════════════════════════════════
+function getHumor(){
+  if(moveSpeed<300)return{emoji:'😻',txt:'HIPERACTIVO'};
+  if(moveSpeed<600)return{emoji:'😺',txt:'Animado'};
+  if(moveSpeed>1500)return{emoji:'😴',txt:'Sonolento'};
+  return{emoji:'🐱',txt:'Normal'};
+}
+setInterval(()=>{
+  const h=getHumor();
+  const el=document.getElementById('sHumor');
+  if(el){el.textContent=h.emoji+' '+h.txt;}
+},2000);
+
+// ══════════════════════════════════════════════════════
+// 🎯 2. TECLAS NUNCA PISADAS (destacadas em azul)
+// ══════════════════════════════════════════════════════
+function highlightUnvisited(){
+  allKeys.forEach(k=>{
+    const el=keyEls[k];if(!el)return;
+    if(!keyCount[k]){
+      el.style.boxShadow='0 0 6px #4488ff, 0 3px 0 #9c27b0';
+    } else {
+      el.style.boxShadow='0 3px 0 #9c27b0';
+    }
+  });
+}
+setInterval(highlightUnvisited, 3000);
+
+// ══════════════════════════════════════════════════════
+// 🏃 3. VELOCIDADE VISUAL — gato deixa rastro quando turbo
+// ══════════════════════════════════════════════════════
+function spawnSpeedTrail(){
+  if(moveSpeed>400||Math.random()>0.3)return;
+  const kb=document.getElementById('kb');if(!kb)return;
+  const trail=document.createElement('div');
+  trail.style.cssText='position:absolute;left:'+pos1.x+'px;top:'+pos1.y+'px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#ff69b455,transparent);pointer-events:none;animation:fadeOut .5s ease forwards;z-index:8;';
+  kb.appendChild(trail);setTimeout(()=>trail.remove(),500);
+}
+setInterval(spawnSpeedTrail,150);
+
+// ══════════════════════════════════════════════════════
+// 💌 4. MENSAGEM DO DIA — frase motivacional ao abrir
+// ══════════════════════════════════════════════════════
+const MSGS_DIA=[
+  'Hoje o '+catName+' vai pisar em TUDO! 🐾',
+  'Aquece as patas! Vai ser épico! 🔥',
+  'O teclado treme de medo! 😈',
+  'Mais um dia de caos total! 🎉',
+  'O gato acorda... e o teclado chora! 😂',
+];
+(function(){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:400;background:#fff;border:3px solid #ff69b4;border-radius:14px;padding:.5rem 1rem;font-size:.65rem;font-weight:700;color:#c05;text-align:center;animation:pop .4s ease;pointer-events:none;white-space:nowrap;';
+  d.textContent=MSGS_DIA[Math.floor(Math.random()*MSGS_DIA.length)];
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3000);
+})();
+
+// ══════════════════════════════════════════════════════
+// 🎪 5. MODO SURPRESA — efeito aleatório a cada 5 min
+// ══════════════════════════════════════════════════════
+const SURPRESAS=[
+  ()=>{starRain();showBadge({icon:'⭐',name:'Surpresa: Chuva de estrelas!'});},
+  ()=>{coins+=100;updateUI();showBadge({icon:'💰',name:'Surpresa: +100 Patinhas!'});},
+  ()=>{const o=moveSpeed;moveSpeed=150;startMoving();setTimeout(()=>{moveSpeed=o;startMoving();},5000);showBadge({icon:'⚡',name:'Surpresa: Turbo por 5s!'});},
+  ()=>{showFala();showBadge({icon:'💬',name:'Surpresa: O gato quer falar!'});},
+  ()=>{goldenRain();showBadge({icon:'🪙',name:'Surpresa: Chuva Dourada!'});},
+];
+setInterval(()=>{
+  if(Math.random()<0.3){
+    SURPRESAS[Math.floor(Math.random()*SURPRESAS.length)]();
+  }
+},300000);
+
+// ══════════════════════════════════════════════════════
+// 📈 6. GRÁFICO DE PATINHAS POR SESSÃO
+// ══════════════════════════════════════════════════════
+function mostrarGrafico(){
+  const hist=JSON.parse(localStorage.getItem('gH2')||'[]').slice(0,7).reverse();
+  if(!hist.length){showBadge({icon:'📊',name:'Joga mais pra ter histórico!'});return;}
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;z-index:400;background:#000a;display:flex;align-items:center;justify-content:center;';
+  const box=document.createElement('div');
+  box.style.cssText='background:linear-gradient(135deg,#fff0f8,#ffe0f5);border:4px solid #ff80ab;border-radius:20px;padding:1rem;max-width:320px;width:90%;';
+  const maxK=Math.max(...hist.map(h=>h.keys),1);
+  let html='<div style="font-size:.9rem;font-weight:900;color:#c05;text-align:center;margin-bottom:.6rem;">📊 Histórico de Sessões</div>';
+  hist.forEach((h,i)=>{
+    const pct=Math.round(h.keys/maxK*100);
+    html+='<div style="margin-bottom:.4rem;">';
+    html+='<div style="display:flex;justify-content:space-between;font-size:.55rem;color:#a05;margin-bottom:.1rem;"><span>'+h.date+'</span><span>'+h.keys+' teclas</span></div>';
+    html+='<div style="background:#ffd0e0;border-radius:4px;height:12px;overflow:hidden;">';
+    html+='<div style="width:'+pct+'%;height:100%;background:linear-gradient(90deg,#ff69b4,#ff1493);border-radius:4px;"></div></div></div>';
+  });
+  html+='<button onclick="this.parentElement.parentElement.remove()" style="width:100%;margin-top:.5rem;font-family:inherit;font-size:.8rem;padding:.4rem;background:linear-gradient(135deg,#ff69b4,#ff1493);color:#fff;border:3px solid #fff;border-radius:40px;cursor:pointer;font-weight:900;">Fechar</button>';
+  box.innerHTML=html;ov.appendChild(box);
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+}
+
+// ══════════════════════════════════════════════════════
+// 🐾 7. CONTADOR DE TECLAS ÚNICAS
+// ══════════════════════════════════════════════════════
+function getUniqueCount(){return Object.keys(keyCount).length;}
+function getUniquePercent(){return Math.round(getUniqueCount()/allKeys.length*100);}
+
+// ══════════════════════════════════════════════════════
+// 🌈 8. COR DO NOME MUDA COM NIVEL
+// ══════════════════════════════════════════════════════
+const NIVEL_CORES=['#ff69b4','#ff8c00','#ffd700','#00cc44','#4488ff','#aa44ff','#ff4444','#00ffff','#ff00ff','#ffffff'];
+function updateNameColor(){
+  const el=document.getElementById('catName');if(!el)return;
+  el.style.color=NIVEL_CORES[Math.min(catLevel-1,NIVEL_CORES.length-1)];
+  el.style.textShadow='0 0 8px '+NIVEL_CORES[Math.min(catLevel-1,NIVEL_CORES.length-1)];
+}
+
+// ══════════════════════════════════════════════════════
+// 🎵 9. NOTA MUSICAL ESPECIAL AO NÍVEL NOVO
+// ══════════════════════════════════════════════════════
+
+// Sons de eventos especiais (não música de fundo)
+function sfxLevelUp(){ sfx(523,'sine',0.05,0.1); setTimeout(()=>sfx(659,'sine',0.05,0.1),120); setTimeout(()=>sfx(784,'sine',0.05,0.15),240); }
+function sfxAchievement(){ sfx(880,'sine',0.04,0.3); setTimeout(()=>sfx(1046,'sine',0.04,0.2),200); }
+function sfxVip(){ sfx(1200,'sine',0.05,0.2); setTimeout(()=>sfx(1400,'sine',0.03,0.3),150); }
+function sfxCoin(){ sfx(600,'sine',0.04,0.1); setTimeout(()=>sfx(800,'sine',0.03,0.1),100); }
+
+function playLevelUpSound(){ sfxLevelUp(); }
+
+// ══════════════════════════════════════════════════════
+// 🔥 10. BARRA DE COMBO VISUAL
+// ══════════════════════════════════════════════════════
+(function(){
+  const bar=document.createElement('div');
+  bar.id='comboBar';
+  bar.style.cssText='position:fixed;bottom:68px;left:50%;transform:translateX(-50%);width:200px;display:none;z-index:200;';
+  bar.innerHTML='<div style="font-size:.5rem;color:#ff1493;text-align:center;font-weight:700;font-family:Comic Sans MS,cursive;" id="comboLabel">COMBO x0</div>'
+    +'<div style="background:#ffd0e0;border-radius:6px;height:6px;overflow:hidden;border:2px solid #ff69b4;">'
+    +'<div id="comboFill" style="width:0%;height:100%;background:linear-gradient(90deg,#ff69b4,#ff0000);transition:width .2s;border-radius:4px;"></div></div>';
+  document.body.appendChild(bar);
+})();
+function updateComboBar(){
+  const bar=document.getElementById('comboBar');if(!bar)return;
+  if(combo>0){
+    bar.style.display='block';
+    const _el_comboLabel=document.getElementById('comboLabel');if(_el_comboLabel)_el_comboLabel.textContent='COMBO x'+Math.min(combo,99999)+(combo>=10?' 🔥':'');
+    const _cf=document.getElementById('comboFill');if(_cf)_cf.style.width=Math.min(combo*5,100)+'%';
+  } else {
+    bar.style.display='none';
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// HOOKS
+// ══════════════════════════════════════════════════════
+// Hook checkLevel para tocar som e atualizar cor
+// checkLevel hooks moved into main checkLevel directly
+// Hook combo bar
+// combo bar update hooked into main pressKey directly (no override needed)
+
+
+// ══════════════════════════════════════════════════════
+// 💾 SISTEMA DE SAVES
+// ══════════════════════════════════════════════════════
+const MAX_SAVES = 5;
+
+function getFullState(){
+  return {
+    catName, catColor, catHat, bday, kbColor,
+    keysPressed, coins, record: parseInt(localStorage.getItem('gR')||'0'),
+    catLevel, keyCount: JSON.stringify(keyCount),
+    ownedUpg: JSON.stringify([...ownedUpg]),
+    earnedAchs: JSON.stringify([...earnedAchs]),
+    moveSpeed, coinsMulti,
+    cat2On, cat3On,
+    rainbowMode, rastroOn, butterfliesOn, musicalMode,
+    savedAt: new Date().toLocaleString('pt-BR'),
+  };
+}
+
+function loadState(state){
+  if(!state)return;
+
+  // Primeiro reseta tudo igual o restart
+  document.getElementById('endModal')?.classList.remove('show');
+
+  // Carrega dados
+  catName = state.catName||'Mimi';
+  catColor = state.catColor||'pink';
+  catHat = state.catHat||'';
+  bday = state.bday||'';
+  kbColor = state.kbColor||'purple';
+  keysPressed = state.keysPressed||0;
+  totalKP = state.keysPressed||0;
+  coins = state.coins||0;
+  catLevel = state.catLevel||1;
+  record = state.record||0;
+  localStorage.setItem('gR', String(record));
+
+  try{keyCount=JSON.parse(state.keyCount||'{}');}catch(e){keyCount={};}
+  try{ownedUpg=new Set(JSON.parse(state.ownedUpg||'[]'));}catch(e){ownedUpg=new Set();}
+  try{earnedAchs=new Set(JSON.parse(state.earnedAchs||'[]'));}catch(e){earnedAchs=new Set();}
+
+  moveSpeed = state.moveSpeed||1200;
+  coinsMulti = state.coinsMulti||1;
+  cat2On = state.cat2On||false;
+  cat3On = state.cat3On||false;
+  rainbowMode = state.rainbowMode||false;
+  rastroOn = state.rastroOn||false;
+  butterfliesOn = state.butterfliesOn||false;
+  musicalMode = state.musicalMode||false;
+
+  // Aplica visual
+  try{
+    const kb=document.getElementById('kb');
+    if(kb&&KB_COLORS[kbColor]){
+      kb.style.background=KB_COLORS[kbColor][0];
+      kb.style.boxShadow='0 8px 0 '+KB_COLORS[kbColor][1]+',0 10px 20px #0003';
+    }
+  }catch(e){}
+
+  // Gatos
+  const c2=document.getElementById('cat2El');
+  const c3=document.getElementById('cat3El');
+  if(c2)c2.style.display=cat2On?'block':'none';
+  if(c3)c3.style.display=cat3On?'block':'none';
+
+  // Reaplicar upgrades comprados
+  restoreUpg();
+
+  // Reinicia movimento e UI
+  startTime=Date.now();
+  startMoving();
+  updateUI();
+  try{updateXPBar();}catch(e){}
+
+  showBadge({icon:'💾',name:'Save carregado! Oi '+catName+'!'});
+}
+
+function saveSlot(slot){
+  const state = getFullState();
+  localStorage.setItem('gatoSave'+slot, JSON.stringify(state));
+  renderSaves();
+  showBadge({icon:'💾',name:'Salvo no slot '+slot+'!'});
+}
+
+function loadSlot(slot){
+  const raw=localStorage.getItem('gatoSave'+slot);
+  if(!raw){showBadge({icon:'❌',name:'Save vazio!'});return;}
+  try{
+    const state=JSON.parse(raw);
+    loadState(state);
+    closeModal('savesModal');
+  }catch(e){showBadge({icon:'❌',name:'Erro ao carregar: '+e.message});}
+}
+
+function deleteSlot(slot){
+  if(!confirm('Apagar o save '+slot+'? Sem volta!'))return;
+  localStorage.removeItem('gatoSave'+slot);
+  renderSaves();
+  showBadge({icon:'🗑️',name:'Save '+slot+' apagado!'});
+}
+
+function renderSaves(){
+  const el=document.getElementById('savesList');if(!el)return;
+  let html='';
+  for(let i=1;i<=MAX_SAVES;i++){
+    const raw=localStorage.getItem('gatoSave'+i);
+    if(raw){
+      try{
+        const s=JSON.parse(raw);
+        html+='<div style="background:#fff8;border:3px solid #ff69b4;border-radius:14px;padding:.6rem;margin-bottom:.4rem;">';
+        html+='<div style="display:flex;align-items:center;gap:.4rem;margin-bottom:.3rem;">';
+        html+='<span style="font-size:1.2rem;">💾</span>';
+        html+='<div style="flex:1;"><div style="font-size:.7rem;font-weight:700;color:#c05;">Save '+i+' — '+s.catName+'</div>';
+        html+='<div style="font-size:.5rem;color:#a05;">'+s.savedAt+'</div></div></div>';
+        html+='<div style="background:#fff0f8;border-radius:8px;padding:.3rem .5rem;font-size:.55rem;margin-bottom:.35rem;">';
+        html+='<span style="color:#a05;">🐾 '+s.keysPressed+' teclas</span> · ';
+        html+='<span style="color:#a05;">⭐ Nv.'+s.catLevel+'</span> · ';
+        html+='<span style="color:#a05;">💰 '+s.coins+' PAT</span> · ';
+        html+='<span style="color:#a05;">🏆 Recorde: '+s.record+'</span></div>';
+        html+='<div style="display:flex;gap:.3rem;">';
+        html+='<button onclick="loadSlot('+i+')" style="flex:1;font-family:inherit;font-size:.7rem;padding:.3rem;background:linear-gradient(135deg,#ff69b4,#ff1493);color:#fff;border:3px solid #fff;border-radius:10px;cursor:pointer;font-weight:700;">▶ Entrar</button>';
+        html+='<button onclick="saveSlot('+i+')" style="flex:1;font-family:inherit;font-size:.7rem;padding:.3rem;background:linear-gradient(135deg,#4488ff,#0044cc);color:#fff;border:3px solid #fff;border-radius:10px;cursor:pointer;font-weight:700;">💾 Salvar aqui</button>';
+        html+='<button onclick="deleteSlot('+i+')" style="font-family:inherit;font-size:.7rem;padding:.3rem .5rem;background:#ff444422;color:#ff4444;border:2px solid #ff4444;border-radius:10px;cursor:pointer;">🗑️</button>';
+        html+='</div></div>';
+      }catch(e){html+=renderEmptySlot(i);}
+    } else {
+      html+=renderEmptySlot(i);
+    }
+  }
+  el.innerHTML=html;
+}
+
+function renderEmptySlot(i){
+  return '<div style="background:#fff2;border:2px dashed #ffb6c1;border-radius:14px;padding:.6rem;margin-bottom:.4rem;text-align:center;">'
+    +'<div style="font-size:.6rem;color:#ccc;margin-bottom:.3rem;">💾 Save '+i+' — Vazio</div>'
+    +'<button onclick="saveSlot('+i+')" style="font-family:inherit;font-size:.7rem;padding:.3rem .8rem;background:linear-gradient(135deg,#ff69b4,#ff1493);color:#fff;border:3px solid #fff;border-radius:10px;cursor:pointer;font-weight:700;">💾 Salvar aqui</button>'
+    +'</div>';
+}
+
+
+// ══════════════════════════════════════════════════════
+// 🛒 NOVOS UPGRADES
+// ══════════════════════════════════════════════════════
+UPGRADES.push(
+  {id:'up_mega2',icon:'💎',name:'Patas de Diamante',desc:'5x mais patinhas por tecla!',cost:200,
+   fn:()=>{coinsMulti*=5;}},
+  {id:'up_ghost',icon:'👻',name:'Gato Fantasma',desc:'Gato fica semitransparente e ultrarapido!',cost:150,
+   fn:()=>{document.getElementById('catEl').style.opacity='0.4';moveSpeed=250;startMoving();}},
+  {id:'up_giant2',icon:'🦣',name:'Gato Mamute',desc:'Gato fica ENORME mas deixa rastro gigante!',cost:180,
+   fn:()=>{document.getElementById('catEl').style.transform='scale(2.5)';rastroOn=true;}},
+  {id:'up_4cats',icon:'🐱🐱',name:'4 Gatos!',desc:'Ativa todos os 3 gatos de uma vez!',cost:250,
+   fn:()=>{cat2On=true;cat3On=true;document.getElementById('cat2El').style.display='block';document.getElementById('cat3El').style.display='block';startMoving();}},
+  {id:'up_combo2',icon:'🔥',name:'Combo Master',desc:'Combo nunca reseta - sempre sobe!',cost:300,
+   fn:()=>{if(comboTimer)clearTimeout(comboTimer);comboTimer=null;}},
+);
+
+// ══════════════════════════════════════════════════════
+// 👑 NOVOS MODOS ADMIN
+// ══════════════════════════════════════════════════════
+// Adicionar ao adminAcao
+const _origAdminAcao = adminAcao;
+adminAcao = function(tipo) {
+  if(tipo==='matrix'){
+    document.body.style.background='#000';
+    document.getElementById('kb').style.background='#001100';
+    document.querySelectorAll('.key').forEach(k=>{k.style.background='#001100';k.style.color='#00ff44';k.style.borderColor='#00aa22';});
+    // Chuva de letras estilo Matrix
+    setInterval(()=>{
+      const d=document.createElement('div');
+      d.style.cssText='position:fixed;left:'+Math.random()*100+'%;top:-20px;color:#00ff44;font-size:.7rem;font-family:monospace;pointer-events:none;z-index:1;animation:fall '+(1+Math.random()*2)+'s linear forwards;';
+      d.textContent=String.fromCharCode(65+Math.floor(Math.random()*26));
+      document.body.appendChild(d);setTimeout(()=>d.remove(),3000);
+    },100);
+    showBadge({icon:'💻',name:'MODO MATRIX!'});
+  }
+  else if(tipo==='rainbow_kb'){
+    let rc=0;
+    setInterval(()=>{
+      const cols=['#ff0088','#ff8800','#ffff00','#00ff88','#0088ff','#8800ff'];
+      allKeys.forEach((k,i)=>{if(keyEls[k])keyEls[k].style.background=cols[(rc+i)%cols.length];});
+      rc++;
+    },150);
+    showBadge({icon:'🌈',name:'Teclado Arco-iris!'});
+  }
+  else if(tipo==='bigtext'){
+    document.querySelectorAll('.key').forEach(k=>{k.style.fontSize='1rem';k.style.fontWeight='900';});
+    showBadge({icon:'🔤',name:'Texto Grande!'});
+  }
+  else if(tipo==='bounce'){
+    document.getElementById('kb').style.animation='bounce 0.3s ease-in-out infinite';
+    showBadge({icon:'🏀',name:'Teclado Pulando!'});
+  }
+  else if(tipo==='selfie'){
+    // Baixa uma "foto" do estado atual do jogo
+    const cv=document.createElement('canvas');cv.width=300;cv.height=150;
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle='#ffecd2';ctx.fillRect(0,0,300,150);
+    ctx.font='bold 16px Comic Sans MS';ctx.fillStyle='#c05';ctx.textAlign='center';
+    ctx.fillText('🐱 '+catName,150,30);
+    ctx.font='12px monospace';ctx.fillStyle='#a05';
+    ctx.fillText('Teclas: '+keysPressed+' | Nivel: '+catLevel,150,60);
+    ctx.fillText('Patinhas: '+coins+' | Recorde: '+record,150,80);
+    ctx.fillText('Upgrades: '+ownedUpg.size+' | Combo: x'+combo,150,100);
+    ctx.fillText(new Date().toLocaleString('pt-BR'),150,130);
+    const a=document.createElement('a');a.href=cv.toDataURL();a.download='selfie_'+catName+'.png';a.click();
+    showBadge({icon:'📸',name:'Selfie salva!'});
+  }
+  else { try{_origAdminAcao(tipo);}catch(e){showBadge({icon:'❌',name:'Erro admin: '+e.message});} }
+};
+
+// ══════════════════════════════════════════════════════
+// 🏅 NOVAS CONQUISTAS
+// ══════════════════════════════════════════════════════
+ACHS.push(
+  {id:'a10k',icon:'🌋',name:'10.000 Teclas!',check:()=>keysPressed>=10000},
+  {id:'a_upg10',icon:'💎',name:'10 Upgrades!',check:()=>ownedUpg.size>=10},
+  {id:'a_noite',icon:'🌙',name:'Jogou de Noite!',check:()=>{const h=new Date().getHours();return h>=22||h<5;}},
+  {id:'a_veloz',icon:'💨',name:'Gato Supersônico!',check:()=>moveSpeed<=200},
+  {id:'a_combo50',icon:'⚡',name:'COMBO x50!',check:()=>combo>=50},
+  {id:'a_coins1k',icon:'💰',name:'1000 Patinhas!',check:()=>coins>=1000},
+  {id:'a_3cats',icon:'🐱',name:'Família Felina!',check:()=>cat2On&&cat3On},
+);
+
+// ══════════════════════════════════════════════════════
+// ✨ NOVOS EFEITOS VISUAIS
+// ══════════════════════════════════════════════════════
+// Efeito: coração no gato quando fica parado
+let idleTimer=null;
+setInterval(()=>{
+  if(idleTimer)clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>{
+    const kb=document.getElementById('kb');if(!kb)return;
+    const heart=document.createElement('div');
+    heart.style.cssText='position:absolute;left:'+(pos1.x+20)+'px;top:'+(pos1.y-15)+'px;font-size:1.2rem;z-index:25;pointer-events:none;animation:fadeOut 2s ease forwards;';
+    heart.textContent='💗';kb.appendChild(heart);
+    setTimeout(()=>heart.remove(),2000);
+  },5000);
+},1000);
+
+// Efeito: explosão de estrelas ao comprar upgrade
+const _origBuyUpg=buyUpg;
+buyUpg=function(id){
+  try{_origBuyUpg(id);}catch(e){}
+  // Mini explosão
+  for(let i=0;i<6;i++){
+    const d=document.createElement('div');
+    d.style.cssText='position:fixed;left:'+(40+Math.random()*60)+'%;top:'+(30+Math.random()*40)+'%;font-size:'+(0.8+Math.random()*0.6)+'rem;pointer-events:none;z-index:600;animation:fadeOut 0.8s ease forwards;';
+    d.textContent=['⭐','✨','💫','🌟'][Math.floor(Math.random()*4)];
+    document.body.appendChild(d);setTimeout(()=>d.remove(),800);
+  }
+};
+
+// Efeito: piscar o nome do gato ao subir de nível  
+function flashCatName(){
+  const el=document.getElementById('catName');if(!el)return;
+  let flashes=0;
+  const int=setInterval(()=>{
+    el.style.visibility=flashes%2===0?'hidden':'visible';
+    flashes++;if(flashes>=6)clearInterval(int);el.style.visibility='visible';
+  },200);
+}
+
+function restart(){
+  // Fecha o modal PRIMEIRO antes de qualquer coisa
+  document.getElementById('endModal').classList.remove('show');
+
+  // Reset todas as stats
+  keysPressed=0;totalKP=0;keyCount={};combo=0;coins=0;
+  festaShown=false;catLevel=1;startTime=Date.now();
+
+  // Reset todos os upgrades e efeitos
+  coinsMulti=1;moveSpeed=1200;
+  musicalMode=false;rainbowMode=false;
+  rastroOn=false;butterfliesOn=false;
+  cat2On=false;cat3On=false;
+  ownedUpg=new Set();localStorage.setItem('gU2','[]');
+
+  // Reset visual dos gatos
+  catHat='';localStorage.setItem('gH','');
+  catColor='pink';localStorage.setItem('gC','pink');
+  const c1=document.getElementById('catEl');
+  if(c1){c1.style.transform='';c1.style.filter='';c1.style.opacity='1';}
+  document.getElementById('cat2El').style.display='none';
+  document.getElementById('cat3El').style.display='none';
+
+  // Reset visual do teclado
+  const kb=document.getElementById('kb');
+  if(kb){
+    if(KB_COLORS[kbColor]){kb.style.background=KB_COLORS[kbColor][0];kb.style.boxShadow='0 8px 0 '+KB_COLORS[kbColor][1]+',0 10px 20px #0003';}
+    kb.style.transform='';kb.style.opacity='1';
+  }
+
+  // Reset cor das teclas
+  allKeys.forEach(k=>{
+    const el=keyEls[k];if(!el)return;
+    el.style.background='';el.style.color='';el.style.borderColor='';el.style.boxShadow='0 3px 0 #9c27b0';
+  });
+
+  // Remove elementos soltos (peixinho, ratinho, novelo, etc)
+  ['climaEl','nightSky','adminClock','comboBar'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display='none';
+  });
+
+  // Para confete
+  if(confeteInt){clearInterval(confeteInt);confeteInt=null;}
+
+  // Para música
+  if(musicOn){musicOn=false;const btn=document.getElementById('musicBtn');if(btn)btn.textContent='🎵 Música';}
+
+  // Reset nível visual
+  const _el_sLevel=document.getElementById('sLevel');if(_el_sLevel)_el_sLevel.textContent='1';
+  const _el_catTitulo=document.getElementById('catTitulo');if(_el_catTitulo)_el_catTitulo.textContent='Gatinho Nv.1';
+  const xpBar=document.getElementById('xpBar');if(xpBar)xpBar.style.width='0%';
+
+  // Reset body style (modos halloween/natal/retro/etc)
+  document.body.style.background='linear-gradient(135deg,#ffecd2,#fcb69f)';
+  const _el_title=document.getElementById('title');if(_el_title)_el_title.textContent='🐱 Gato no Teclado!';
+  document.getElementById('title').style.color='';
+
+  // Reinicia
+  startMoving();updateUI();
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+// Restore keyboard color
+if(KB_COLORS[kbColor]){const kb=document.getElementById('kb');kb.style.background=KB_COLORS[kbColor][0];kb.style.boxShadow='0 8px 0 '+KB_COLORS[kbColor][1]+',0 10px 20px #0003';}
+// Restore upgrades
+restoreUpg();
+// Check night
+checkNightSky();
+// Check bday
+checkBday();
+// Start moving
+startMoving();startMinTimer();updateOnline();
+// First move immediately
+setTimeout(()=>{const k=pickKey('');moveTo(pos1,'catEl',k);pos1.target=k;setTimeout(()=>pressKey(k),400);},500);
+</script>
+</body>
+</html>
